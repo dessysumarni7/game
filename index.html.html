@@ -1,0 +1,3423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="canopy">
+  <title>IPAS Kelas 4: Perubahan Iklim dan Energi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (earth strata - Canopy) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+      --error-container: #fbe2e1;
+      --on-error-container: #7c1c1a;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Simulation & semantic tokens */
+      --positive: #286640;
+      --positive-container: #d8efe0;
+      --warning: #8f5822;
+      --warning-container: #f2d4a7;
+      --sky-atmosphere: #dde9ee;
+      --sky-deep: #4b6b78;
+      --ice-fill: #cde5ef;
+      --ice-stroke: #4b6b78;
+      --water-fill: #8ec1d6;
+      --sun-warm: #e5a93c;
+      --heat-trap: #c8523b;
+      --focus: #366948;
+
+      /* Fonts */
+      --font-headline: 'Literata', serif;
+      --font-body: 'Nunito Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-sm: 0.375rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --border-strong: 2px solid var(--primary);
+      --focus-glow: 0 0 0 3px rgb(54 105 72 / 0.25);
+
+      /* Type scale (Narrative, readable for smartboard) */
+      --display-size: clamp(2.4rem, 1.5rem + 3.2vw, 3.85rem);
+      --headline-size: clamp(1.65rem, 1.25rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.2rem, 1.08rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    body.board-zoom {
+      --body-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.35rem);
+      --subhead-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.65rem);
+      --headline-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.65rem);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.18;
+      letter-spacing: -0.005em;
+    }
+
+    h3 {
+      font-size: var(--subhead-size);
+      line-height: 1.28;
+    }
+
+    p {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--on-surface);
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: var(--label-size);
+      letter-spacing: 0.1em;
+      color: var(--tertiary);
+      display: inline-block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+    }
+
+    .key-figure {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.1;
+    }
+
+    .caption {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Header & Masthead */
+    .masthead {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--border-soft);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .masthead-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .lede {
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      line-height: 1.6;
+    }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: translateY(-1px);
+    }
+
+    /* Sections & Layout */
+    .module-section {
+      display: grid;
+      gap: var(--space-lg);
+      scroll-margin-top: var(--space-lg);
+    }
+
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .asymmetric-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Canopy Cards */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .card.is-interactive {
+      box-shadow: var(--shadow-soft);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .card.is-interactive:hover {
+      box-shadow: var(--shadow-soft-hover);
+    }
+
+    .card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .card.is-leaf-highlight h3,
+    .card.is-leaf-highlight p,
+    .card.is-leaf-highlight .caption {
+      color: var(--on-primary-container);
+    }
+
+    .card.is-ochre-tint {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .card.is-ochre-tint h3,
+    .card.is-ochre-tint p,
+    .card.is-ochre-tint .caption {
+      color: var(--on-tertiary-container);
+    }
+
+    .card-panel-white {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Buttons & Interactive Controls (44px+ smartboard targets) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.96875rem;
+      line-height: 1.2;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-soft-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-tertiary {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .btn-tertiary:hover:not(:disabled) {
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    .btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-leaf {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .badge-ochre {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .badge-error {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    .badge-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Almanac 12-Month Phenology Strip (Canopy Defining Treatment) */
+    .season-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-width: 44px;
+      height: 44px;
+      padding: 0 var(--space-xs);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded-sm);
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      border: 0;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .season-cell:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .season-cell.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+
+    .season-cell.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+
+    .season-cell.is-alert {
+      background: var(--error-container);
+      color: var(--on-error-container);
+      font-weight: 700;
+    }
+
+    .season-cell.is-selected {
+      box-shadow: 0 0 0 3px var(--on-surface);
+    }
+
+    /* Inputs & Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .input-control, .select-control {
+      width: 100%;
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 1rem;
+      transition: box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select-control {
+      padding-right: var(--space-xl);
+    }
+
+    .input-control:focus, .select-control:focus {
+      outline: none;
+      box-shadow: var(--focus-glow);
+    }
+
+    .form-row-end {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Range Slider */
+    input[type="range"] {
+      width: 100%;
+      height: 10px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Interactive Detective Cards (Weather vs Climate) */
+    .detective-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .detective-item {
+      background: var(--background);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .detective-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .feedback-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .feedback-box.is-correct {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .feedback-box.is-wrong {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    .feedback-box.is-info {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    /* SVG Visual Stage */
+    .visual-stage {
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      border: var(--border-soft);
+      padding: var(--space-md);
+      overflow: hidden;
+    }
+
+    .visual-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* SVG Semantic Classes */
+    .svg-sky { fill: var(--sky-atmosphere); }
+    .svg-space { fill: var(--on-surface); }
+    .svg-earth { fill: var(--primary); }
+    .svg-land { fill: var(--primary-container); }
+    .svg-sun { fill: var(--sun-warm); }
+    .svg-ghg { fill: var(--tertiary-container); transition: opacity var(--dur-short) var(--ease-out); }
+    .svg-arrow-sun { stroke: var(--sun-warm); stroke-width: 3.5; stroke-linecap: round; fill: none; }
+    .svg-arrow-trap { stroke: var(--heat-trap); stroke-width: 3.5; stroke-linecap: round; fill: none; transition: opacity var(--dur-short) var(--ease-out); }
+    .svg-arrow-escape { stroke: var(--sky-deep); stroke-width: 3; stroke-dasharray: 6 5; stroke-linecap: round; fill: none; transition: opacity var(--dur-short) var(--ease-out); }
+    .svg-label { font-family: var(--font-body); font-size: 13px; font-weight: 700; fill: var(--on-surface); }
+    .svg-label-light { font-family: var(--font-label); font-size: 11px; font-weight: 600; fill: var(--background); }
+    .svg-beaker-glass { fill: var(--background); stroke: var(--outline); stroke-width: 2.5; }
+    .svg-beaker-cover { fill: var(--tertiary-container); stroke: var(--tertiary); stroke-width: 2.5; opacity: 0.72; }
+    .svg-ice { fill: var(--ice-fill); stroke: var(--ice-stroke); stroke-width: 2; transition: all var(--dur-short) var(--ease-out); }
+    .svg-water { fill: var(--water-fill); transition: all var(--dur-short) var(--ease-out); }
+    .svg-thermo-tube { fill: var(--surface-container-high); stroke: var(--outline); stroke-width: 1.5; }
+    .svg-thermo-mercury { fill: var(--heat-trap); transition: all var(--dur-short) var(--ease-out); }
+
+    /* Chart Container */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border: var(--border-soft);
+    }
+
+    /* Carbon Calculator Chips */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .choice-chip {
+      min-height: 50px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--border-soft);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .choice-chip:hover {
+      background: var(--surface-container);
+    }
+
+    .choice-chip.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    /* Quiz Gameshow */
+    .quiz-stage {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quiz-progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .quiz-option-btn {
+      min-height: 64px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .quiz-option-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-option-btn.is-correct {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .quiz-option-btn.is-wrong {
+      background: var(--error-container);
+      color: var(--on-error-container);
+      box-shadow: 0 0 0 2px var(--error);
+    }
+
+    .option-letter {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: var(--rounded-sm);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--border-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-soft);
+    }
+
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-soft);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Checklist & Collapsible */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--background);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      cursor: pointer;
+      min-height: 52px;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    details.guide-box {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    details.guide-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    pre.code-block {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      overflow-x: auto;
+      margin: var(--space-sm) 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer-note {
+      border-top: var(--border-soft);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    @media (max-width: 900px) {
+      .asymmetric-grid, .two-col-grid, .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .quiz-stage {
+        padding: var(--space-lg);
+      }
+      .season-cell {
+        min-width: 38px;
+        height: 40px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD & NAVIGASI PAPAN INTERAKTIF -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div>
+          <span class="kicker">IPAS SD Kelas 4 • Bab 4 • Papan Interaktif Digital</span>
+          <h1>Perubahan Iklim dan Energi</h1>
+        </div>
+        <div class="masthead-tools">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-board-zoom" onclick="toggleBoardZoom()">
+            <i data-lucide="maximize-2" aria-hidden="true"></i>
+            <span id="label-board-zoom">Mode Papan Besar</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-sound-toggle" onclick="toggleSound()">
+            <i data-lucide="volume-2" aria-hidden="true"></i>
+            <span id="label-sound-toggle">Suara: Aktif</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="lede">
+        Pernahkah kalian merasa hujan turun deras saat seharusnya musim kemarau, atau udara siang terasa jauh lebih panas? Ayo telusuri bersama bagaimana cuaca, musim, efek rumah kaca, dan kebiasaan kita sehari-hari memengaruhi Bumi.
+      </p>
+
+      <nav class="nav-strip" aria-label="Navigasi Modul Belajar">
+        <a class="nav-pill" href="#modul-cuaca">1. Cuaca vs Iklim</a>
+        <a class="nav-pill" href="#modul-musim">2. Musim Indonesia</a>
+        <a class="nav-pill" href="#modul-rumah-kaca">3. Efek Rumah Kaca</a>
+        <a class="nav-pill" href="#modul-penyebab">4. Penyebab &amp; Karbon</a>
+        <a class="nav-pill" href="#simulasi-es">5. Dampak &amp; Lab Es</a>
+        <a class="nav-pill" href="#modul-aksi">6. Pahlawan Sampah</a>
+        <a class="nav-pill" href="#kuis-petualangan">7. Kuis Petualangan</a>
+        <a class="nav-pill" href="#panel-guru">8. Peringkat &amp; Guru</a>
+      </nav>
+    </header>
+
+    <!-- MODUL 1: CUACA VS IKLIM -->
+    <section id="modul-cuaca" class="module-section">
+      <div class="section-header">
+        <span class="kicker">Modul 1 • Memahami Atmosfer Bumi</span>
+        <h2>Cuaca Berubah dalam Hitungan Jam, Iklim Bertahan Puluhan Tahun</h2>
+        <p>Matahari adalah sumber energi utama sekaligus pengendali iklim Bumi. Perbedaan suhu dan kelembapan di berbagai tempat menggerakkan udara dan arus laut.</p>
+      </div>
+
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="btn-row">
+            <span class="badge badge-ochre">Jangka Pendek • Wilayah Sempit</span>
+          </div>
+          <h3>Cuaca</h3>
+          <p>Keadaan udara pada suatu tempat tertentu yang sempit dan berlangsung singkat. Cuaca dapat berubah dengan cepat dari pagi hingga malam — misalnya pagi cerah, siang berawan, lalu sore hujan deras.</p>
+          <div class="caption"><strong>Unsur pengukur:</strong> suhu udara, kelembapan, curah hujan, arah dan kecepatan angin, serta sinar matahari.</div>
+        </article>
+
+        <article class="card is-leaf-highlight">
+          <div class="btn-row">
+            <span class="badge badge-leaf">Jangka Panjang • Wilayah Luas</span>
+          </div>
+          <h3>Iklim</h3>
+          <p>Rata-rata kondisi cuaca pada daerah yang sangat luas dalam periode waktu lama. Para ilmuwan menentukan iklim suatu wilayah setelah mencatat cuaca selama <strong>11 hingga 30 tahun</strong>.</p>
+          <div class="caption"><strong>Perubahan iklim</strong> terjadi bila pola cuaca rata-rata bergeser dalam puluhan hingga ratusan tahun.</div>
+        </article>
+      </div>
+
+      <div class="asymmetric-grid">
+        <!-- Detektif Cuaca vs Iklim -->
+        <div class="card is-interactive">
+          <div class="masthead-top">
+            <div>
+              <span class="mono-label">Aktivitas Papan Interaktif</span>
+              <h3>Detektif Cuaca atau Iklim?</h3>
+            </div>
+            <span class="badge badge-leaf" id="detective-score-badge">Skor: 0 / 6</span>
+          </div>
+          <p class="caption">Ketuk tombol <strong>Cuaca</strong> atau <strong>Iklim</strong> untuk setiap kejadian di bawah ini bersama teman sekelasmu.</p>
+          <div class="detective-list" id="detective-list"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetDetectiveGame()">Ulangi Detektif</button>
+          </div>
+        </div>
+
+        <!-- 5 Sistem Iklim Bumi -->
+        <div class="card">
+          <span class="mono-label">5 Bagian Sistem Iklim</span>
+          <h3>Bagaimana Bumi Menjaga Keseimbangan?</h3>
+          <p class="caption">Ketuk setiap lapisan untuk melihat perannya:</p>
+          <div class="btn-row" id="system-chips">
+            <button type="button" class="btn btn-secondary btn-sm is-active" onclick="selectClimateSystem('atmosfer', this)">1. Atmosfer</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="selectClimateSystem('kriosfer', this)">2. Kriosfer</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="selectClimateSystem('hidrosfer', this)">3. Hidrosfer</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="selectClimateSystem('litosfer', this)">4. Litosfer</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="selectClimateSystem('biosfer', this)">5. Biosfer</button>
+          </div>
+          <div class="card-panel-white" id="climate-system-detail">
+            <h4 id="sys-title">Atmosfer — Lapisan Udara</h4>
+            <p id="sys-desc">Selimut berbagai macam gas yang menyelimuti Bumi dan menjadi tempat terjadinya seluruh gejala cuaca dan iklim, siang maupun malam.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 2: IKLIM TROPIS & MUSIM INDONESIA -->
+    <section id="modul-musim" class="module-section">
+      <div class="section-header">
+        <span class="kicker">Modul 2 • Posisi Indonesia di Khatulistiwa</span>
+        <h2>Iklim Tropis Memberi Indonesia Dua Musim, Tetapi Kini Mulai Bergeser</h2>
+        <p>Karena terletak dekat garis khatulistiwa (0°), Indonesia menerima sinar matahari sepanjang tahun dengan suhu rata-rata sekitar 27°C serta durasi siang dan malam yang hampir sama.</p>
+      </div>
+
+      <div class="card is-interactive">
+        <div class="masthead-top">
+          <div>
+            <span class="mono-label">Almanak 12 Bulan Interaktif</span>
+            <h3>Kalender Musim &amp; Perubahannya</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm is-active" id="btn-mode-normal" onclick="setSeasonMode('normal')">Pola Normal Tropis</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-mode-shifted" onclick="setSeasonMode('shifted')">Saat Perubahan Iklim</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-mode-subtropis" onclick="setSeasonMode('subtropis')">Subtropis (4 Musim)</button>
+          </div>
+        </div>
+
+        <div class="season-strip">
+          <div>
+            <span class="mono-label" id="strip-mode-label">INDONESIA • IKLIM TROPIS (2 MUSIM)</span>
+            <div class="caption" id="strip-mode-caption">Ketuk salah satu bulan untuk melihat kondisi cuaca dan kegiatan warga.</div>
+          </div>
+          <div class="season-cells" id="season-cells" role="group" aria-label="Kalender 12 Bulan"></div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card-panel-white" id="month-detail-panel">
+            <div class="btn-row">
+              <span class="badge badge-leaf" id="month-badge">OKTOBER • MUSIM HUJAN</span>
+            </div>
+            <h4 id="month-title">Bulan Oktober — Awal Musim Hujan</h4>
+            <p id="month-desc">Dalam pola normal, hujan mulai turun hampir setiap hari. Tumbuhan hijau subur, suara katak terdengar di sore hari, dan siswa membawa payung atau jas hujan ke sekolah.</p>
+          </div>
+
+          <div class="card-panel-white">
+            <span class="mono-label">Perbandingan Wilayah Dunia</span>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Wilayah Iklim</th>
+                    <th>Contoh Negara</th>
+                    <th>Jumlah &amp; Nama Musim</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Tropis</strong> (0° Khatulistiwa)</td>
+                    <td>Indonesia</td>
+                    <td><strong>2 Musim:</strong> Hujan (Okt–Mar) &amp; Kemarau (Apr–Sep)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Subtropis</strong> (23,5°–40°)</td>
+                    <td>Jepang, Korea, Nepal</td>
+                    <td><strong>4 Musim:</strong> Dingin, Semi, Panas, Gugur</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 3: EFEK RUMAH KACA -->
+    <section id="modul-rumah-kaca" class="module-section">
+      <div class="section-header">
+        <span class="kicker">Modul 3 • Mekanisme Pemanasan Bumi</span>
+        <h2>Efek Rumah Kaca Alami Menjaga Bumi Hangat, Kelebihannya Memicu Pemanasan Global</h2>
+        <p>Seperti rumah kaca di perkebunan yang memerangkap panas matahari agar tanaman terlindungi, gas rumah kaca di atmosfer menjaga suhu malam hari tetap layak huni. Namun, penumpukan gas sejak tahun 1800-an membuat panas terperangkap berlebihan.</p>
+      </div>
+
+      <div class="asymmetric-grid">
+        <!-- SVG Simulator Efek Rumah Kaca -->
+        <div class="card is-interactive">
+          <div class="masthead-top">
+            <div>
+              <span class="mono-label">Simulator Atmosfer</span>
+              <h3>Aliran Panas Matahari &amp; Gas Rumah Kaca</h3>
+            </div>
+            <span class="badge badge-ochre" id="ghg-status-badge">Kondisi Alami (15,0°C)</span>
+          </div>
+
+          <div class="visual-stage">
+            <svg viewBox="0 0 640 340" role="img" aria-label="Diagram interaktif efek rumah kaca di atmosfer bumi">
+              <title>Simulator Efek Rumah Kaca</title>
+              <!-- Langit & Luar Angkasa -->
+              <rect x="0" y="0" width="640" height="80" class="svg-space" opacity="0.08"></rect>
+              <rect x="0" y="80" width="640" height="200" class="svg-sky"></rect>
+              <!-- Lapisan Gas Rumah Kaca -->
+              <path id="svg-ghg-layer" d="M 0 115 Q 320 75 640 115 L 640 165 Q 320 125 0 165 Z" class="svg-ghg" opacity="0.35"></path>
+              <!-- Permukaan Bumi -->
+              <path d="M 0 270 Q 320 245 640 270 L 640 340 L 0 340 Z" class="svg-earth"></path>
+              <path d="M 40 285 Q 150 265 270 285 L 270 340 L 40 340 Z" class="svg-land" opacity="0.35"></path>
+              <!-- Matahari -->
+              <circle cx="95" cy="58" r="34" class="svg-sun"></circle>
+              <text x="95" y="106" text-anchor="middle" class="svg-label">Matahari</text>
+
+              <!-- Sinar Matahari Masuk -->
+              <path d="M 130 75 L 235 255" class="svg-arrow-sun"></path>
+              <polygon points="238,260 226,252 238,246" class="svg-sun"></polygon>
+              <path d="M 155 60 L 315 248" class="svg-arrow-sun"></path>
+              <polygon points="319,253 306,246 317,239" class="svg-sun"></polygon>
+
+              <!-- Panas Lolos ke Luar Angkasa -->
+              <path id="svg-heat-escape" d="M 335 248 L 415 48" class="svg-arrow-escape" opacity="0.9"></path>
+              <polygon id="svg-escape-head" points="418,41 406,52 419,56" fill="var(--sky-deep)"></polygon>
+
+              <!-- Panas Terperangkap Memantul Kembali -->
+              <path id="svg-heat-trap-1" d="M 355 248 L 445 128 L 515 252" class="svg-arrow-trap" opacity="0.25"></path>
+              <polygon id="svg-trap-head-1" points="518,258 506,249 518,243" fill="var(--heat-trap)" opacity="0.25"></polygon>
+              <path id="svg-heat-trap-2" d="M 270 250 L 365 135 L 440 252" class="svg-arrow-trap" opacity="0.1"></path>
+              <polygon id="svg-trap-head-2" points="443,258 431,249 443,243" fill="var(--heat-trap)" opacity="0.1"></polygon>
+
+              <!-- Label Diagram -->
+              <text x="320" y="28" text-anchor="middle" class="svg-label">Luar Angkasa (Panas Sebagian Lepas)</text>
+              <text x="510" y="112" text-anchor="middle" class="svg-label" id="svg-ghg-text">Lapisan Gas Rumah Kaca: Tipis</text>
+              <text x="320" y="308" text-anchor="middle" class="svg-label-light" id="svg-earth-temp-text">PERMUKAAN BUMI • RATA-RATA 15,0°C</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Kontrol Pengaturan Gas Rumah Kaca -->
+        <div class="card">
+          <span class="mono-label">Kendali Simulasi</span>
+          <h3>Ubah Tingkat Emisi Gas</h3>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-ghg">Kepadatan Gas Rumah Kaca: <strong id="ghg-level-label">Level 1 (Alami)</strong></label>
+            <input type="range" id="slider-ghg" min="1" max="5" step="1" value="1" oninput="updateGreenhouseSim(this.value)">
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Atau Aktifkan Sumber Emisi Manusia:</span>
+            <label class="check-item">
+              <input type="checkbox" id="chk-fosil" onchange="syncGhgFromSources()">
+              <span><strong>Pembakaran Bahan Bakar Fosil</strong> — kendaraan &amp; pabrik melepas CO₂</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk-metana" onchange="syncGhgFromSources()">
+              <span><strong>Sampah Organik &amp; Peternakan</strong> — pembusukan menghasilkan Metana (CH₄)</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk-hutan" onchange="syncGhgFromSources()">
+              <span><strong>Alih Fungsi Hutan</strong> — lebih sedikit pohon penyerap karbon</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk-cfc" onchange="syncGhgFromSources()">
+              <span><strong>Gas Pendingin CFC/HCFC</strong> — AC, kulkas, aerosol merusak ozon</span>
+            </label>
+          </div>
+
+          <div class="feedback-box is-info" id="ghg-explanation">
+            Pada kondisi alami, sebagian panas matahari keluar ke angkasa dan sebagian kecil ditahan agar suhu malam hari tetap hangat dan layak huni.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 4: PENYEBAB PERUBAHAN IKLIM & KALKULATOR JEJAK KARBON -->
+    <section id="modul-penyebab" class="module-section">
+      <div class="section-header">
+        <span class="kicker">Modul 4 • Faktor Penyebab &amp; Gas Karbon di Sekitarku</span>
+        <h2>Aktivitas Sehari-hari Turut Menyumbang Emisi Gas Rumah Kaca</h2>
+        <p>Sejak tahun 1800-an, aktivitas manusia menjadi pemicu utama perubahan iklim. Mari kenali empat sumber utamanya dan ukur jejak karbon harian kita.</p>
+      </div>
+
+      <div class="card-grid">
+        <article class="card">
+          <span class="badge badge-ochre">CO₂ • Energi</span>
+          <h3>Bahan Bakar Fosil</h3>
+          <p>Pembakaran bensin, solar, minyak bumi, dan batu bara pada kendaraan bermotor, pabrik industri, serta pembangkit listrik melepaskan gas karbon dioksida (CO₂) dalam jumlah besar.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-ochre">CH₄ • Limbah &amp; Ternak</span>
+          <h3>Gas Metana dari Sampah</h3>
+          <p>Sisa makanan dan sampah organik yang menumpuk serta membusuk tanpa oksigen di TPA menghasilkan gas metana, ditambah emisi kotoran ternak dan pupuk kimia.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-ochre">Penyerap Hilang</span>
+          <h3>Alih Fungsi Hutan</h3>
+          <p>Penebangan hutan (deforestasi) untuk pemukiman dan lahan mengurangi kemampuan alam menyerap CO₂, memicu erosi, serta mengancam habitat satwa liar.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-ochre">Ozon &amp; Plastik</span>
+          <h3>CFC dan Sampah Plastik</h3>
+          <p>Zat kimia CFC dari pendingin (AC, kulkas, aerosol) merusak lapisan ozon. Sementara plastik mengemisikan gas rumah kaca sejak diproduksi hingga dibakar di TPA.</p>
+        </article>
+      </div>
+
+      <!-- Kalkulator Jejak Karbon Harian -->
+      <div class="card is-interactive">
+        <div class="masthead-top">
+          <div>
+            <span class="mono-label">Kalkulator Kelas Interaktif</span>
+            <h3>Hitung Jejak Karbon Harianmu</h3>
+            <p class="caption">Pilih kebiasaan yang paling sesuai dengan aktivitasmu hari ini untuk melihat perkiraan emisi harian.</p>
+          </div>
+          <div class="card-panel-white">
+            <span class="mono-label">Perkiraan Emisi Harian</span>
+            <div class="key-figure" id="carbon-total-score">1,2 kg CO₂e</div>
+            <span class="badge badge-leaf" id="carbon-tier-badge">Penjaga Bumi Teladan</span>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card-panel-white">
+            <div class="field-group">
+              <span class="field-label">1. Perjalanan ke Sekolah</span>
+              <div class="choice-grid" id="calc-transport">
+                <button type="button" class="choice-chip is-selected" onclick="setCarbonChoice('transport', 0.1, this)"><strong>Jalan Kaki / Sepeda</strong><span class="caption">0,1 kg CO₂e</span></button>
+                <button type="button" class="choice-chip" onclick="setCarbonChoice('transport', 0.6, this)"><strong>Bus / Angkot / Kereta</strong><span class="caption">0,6 kg CO₂e</span></button>
+                <button type="button" class="choice-chip" onclick="setCarbonChoice('transport', 1.8, this)"><strong>Motor / Mobil Pribadi</strong><span class="caption">1,8 kg CO₂e</span></button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">2. Penggunaan Listrik &amp; Lampu</span>
+              <div class="choice-grid" id="calc-energy">
+                <button type="button" class="choice-chip is-selected" onclick="setCarbonChoice('energy', 0.4, this)"><strong>Hemat &amp; Matikan Lampu</strong><span class="caption">0,4 kg CO₂e</span></button>
+                <button type="button" class="choice-chip" onclick="setCarbonChoice('energy', 1.4, this)"><strong>AC &amp; Lampu Sering Menyala</strong><span class="caption">1,4 kg CO₂e</span></button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">3. Kebiasaan Makan &amp; Sampah Organik</span>
+              <div class="choice-grid" id="calc-food">
+                <button type="button" class="choice-chip is-selected" onclick="setCarbonChoice('food', 0.3, this)"><strong>Piring Bersih (Habis)</strong><span class="caption">0,3 kg CO₂e</span></button>
+                <button type="button" class="choice-chip" onclick="setCarbonChoice('food', 1.2, this)"><strong>Sering Bersisa di TPA</strong><span class="caption">1,2 kg CO₂e</span></button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">4. Wadah Bekal &amp; Minum</span>
+              <div class="choice-grid" id="calc-plastic">
+                <button type="button" class="choice-chip is-selected" onclick="setCarbonChoice('plastic', 0.2, this)"><strong>Tumbler &amp; Kotak Bekal</strong><span class="caption">0,2 kg CO₂e</span></button>
+                <button type="button" class="choice-chip" onclick="setCarbonChoice('plastic', 0.9, this)"><strong>Plastik Sekali Pakai</strong><span class="caption">0,9 kg CO₂e</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-panel-white">
+            <span class="mono-label">Proporsi Penyumbang Emisi Harian</span>
+            <div class="chart-box" style="min-height: 260px;">
+              <canvas id="carbon-chart"></canvas>
+            </div>
+            <div class="feedback-box is-correct" id="carbon-advice">
+              Luar biasa! Kebiasaanmu sudah sangat rendah emisi. Ajak teman sekelas membawa tumbler dan menghabiskan makanan agar gas metana berkurang.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 5: DAMPAK PERUBAHAN IKLIM & SIMULATOR LAB ES -->
+    <section id="simulasi-es" class="module-section">
+      <div class="section-header">
+        <span class="kicker">Modul 5 • Dampak Global &amp; Eksperimen PjBL Kelas 4</span>
+        <h2>Saat Bumi Memanas, Es Kutub Mencair Lebih Cepat dan Mengancam Pulau Kecil</h2>
+        <p>Pemanasan global menimbulkan dampak serius di darat, laut, dan kesehatan manusia. Mari buktikan melalui simulasi eksperimen kelas: <strong>Es Mencair Lebih Cepat</strong>.</p>
+      </div>
+
+      <!-- 6 Dampak Utama -->
+      <div class="card-grid">
+        <article class="card">
+          <span class="badge badge-error">Laut &amp; Kutub</span>
+          <h3>Es Kutub Mencair &amp; Air Laut Naik</h3>
+          <p>Suhu udara dan laut yang naik mencairkan es di kutub sehingga permukaan air laut meninggi dan berisiko menenggelamkan pulau-pulau kecil.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-error">Air &amp; Pangan</span>
+          <h3>Kekeringan &amp; Krisis Air Bersih</h3>
+          <p>Panas mempercepat penguapan sumber air tanah, mengeringkan sungai dan danau, serta memicu gagal panen dan kelangkaan pangan.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-error">Ekosistem</span>
+          <h3>Kepunahan Spesies 1.000× Lebih Cepat</h3>
+          <p>Menurut PBB, spesies hewan dan tumbuhan kini punah 1.000 kali lebih cepat akibat hilangnya habitat, badai, dan kebakaran hutan.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-error">Manusia</span>
+          <h3>Risiko Kesehatan &amp; Pengungsian</h3>
+          <p>Kabut asap memicu gangguan pernapasan, suhu ekstrem meningkatkan risiko demam berdarah dan malaria, serta banjir memaksa warga mengungsi.</p>
+        </article>
+      </div>
+
+      <!-- Laboratorium Virtual: Es Mencair Lebih Cepat -->
+      <div class="card is-interactive">
+        <div class="masthead-top">
+          <div>
+            <span class="mono-label">Laboratorium Virtual IPAS (Project-Based Learning)</span>
+            <h3>Eksperimen: Es Mencair Lebih Cepat</h3>
+            <p class="caption">Bandingkan kecepatan mencairnya balok es identik di <strong>Wadah A (Udara Terbuka)</strong> dengan <strong>Wadah B (Tertutup Efek Rumah Kaca)</strong> di bawah sinar matahari.</p>
+          </div>
+          <div class="btn-row">
+            <span class="badge badge-neutral" id="ice-timer-badge">Waktu: 00:00 Menit</span>
+          </div>
+        </div>
+
+        <!-- Pengaturan Eksperimen -->
+        <div class="form-row-end">
+          <div class="field-group">
+            <label class="field-label" for="select-sunlight">Intensitas Sinar Matahari</label>
+            <select id="select-sunlight" class="select-control" onchange="resetIceLab()">
+              <option value="1">Cerah Sedang (Pagi Hari)</option>
+              <option value="1.5" selected>Terik Siang Hari</option>
+              <option value="2.1">Gelombang Panas Ekstrem</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="select-ghg-jar">Kadar CO₂ di Wadah B (Rumah Kaca)</label>
+            <select id="select-ghg-jar" class="select-control" onchange="resetIceLab()">
+              <option value="1.35">Sedang (+25% Emisi)</option>
+              <option value="1.75" selected>Tinggi (+75% Emisi)</option>
+              <option value="2.2">Sangat Tinggi (+120% Emisi)</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-ice-start" onclick="toggleIceSimulation()">
+              <i data-lucide="play" aria-hidden="true"></i>
+              <span id="label-ice-start">Mulai Eksperimen</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-ice-speed" onclick="cycleIceSpeed()">Kecepatan: 1×</button>
+            <button type="button" class="btn btn-secondary" onclick="resetIceLab()">Reset Lab</button>
+          </div>
+        </div>
+
+        <!-- Visual 2 Wadah + Grafik Live -->
+        <div class="asymmetric-grid">
+          <div class="visual-stage">
+            <svg viewBox="0 0 600 320" role="img" aria-label="Perbandingan Wadah A udara terbuka dan Wadah B efek rumah kaca">
+              <title>Simulasi Wadah Es A dan B</title>
+              <!-- Matahari di Tengah Atas -->
+              <circle cx="300" cy="36" r="24" class="svg-sun"></circle>
+              <line x1="265" y1="54" x2="175" y2="105" class="svg-arrow-sun"></line>
+              <line x1="335" y1="54" x2="425" y2="105" class="svg-arrow-sun"></line>
+
+              <!-- WADAH A: KONTROL UDARA TERBUKA -->
+              <text x="155" y="92" text-anchor="middle" class="svg-label">Wadah A: Udara Terbuka</text>
+              <rect x="75" y="110" width="160" height="150" rx="10" class="svg-beaker-glass"></rect>
+              <!-- Air lelehan A -->
+              <rect id="svg-water-a" x="78" y="255" width="154" height="3" rx="2" class="svg-water"></rect>
+              <!-- Balok Es A -->
+              <rect id="svg-ice-a" x="115" y="175" width="80" height="80" rx="8" class="svg-ice"></rect>
+              <!-- Termometer A -->
+              <rect x="246" y="125" width="14" height="125" rx="7" class="svg-thermo-tube"></rect>
+              <rect id="svg-mercury-a" x="249" y="205" width="8" height="42" rx="4" class="svg-thermo-mercury"></rect>
+              <text x="155" y="285" text-anchor="middle" class="svg-label" id="svg-readout-a">Es: 100% • 26,0°C</text>
+
+              <!-- WADAH B: RUMAH KACA -->
+              <text x="445" y="92" text-anchor="middle" class="svg-label">Wadah B: Efek Rumah Kaca</text>
+              <rect x="365" y="110" width="160" height="150" rx="10" class="svg-beaker-glass"></rect>
+              <!-- Tutup Plastik + Gas Terperangkap -->
+              <rect x="360" y="104" width="170" height="14" rx="6" class="svg-beaker-cover"></rect>
+              <!-- Air lelehan B -->
+              <rect id="svg-water-b" x="368" y="255" width="154" height="3" rx="2" class="svg-water"></rect>
+              <!-- Balok Es B -->
+              <rect id="svg-ice-b" x="405" y="175" width="80" height="80" rx="8" class="svg-ice"></rect>
+              <!-- Termometer B -->
+              <rect x="536" y="125" width="14" height="125" rx="7" class="svg-thermo-tube"></rect>
+              <rect id="svg-mercury-b" x="539" y="205" width="8" height="42" rx="4" class="svg-thermo-mercury"></rect>
+              <text x="445" y="285" text-anchor="middle" class="svg-label" id="svg-readout-b">Es: 100% • 26,0°C</text>
+            </svg>
+          </div>
+
+          <div class="card-panel-white">
+            <span class="mono-label">Grafik Massa Es Tersisa (%)</span>
+            <div class="chart-box" style="min-height: 245px;">
+              <canvas id="ice-chart"></canvas>
+            </div>
+            <div class="feedback-box is-info" id="ice-conclusion">
+              Tekan <strong>Mulai Eksperimen</strong> untuk mengamati wadah mana yang paling cepat panas dan mencairkan es.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 6: AKSI NYATA PAHLAWAN CILIK PENGURANG SAMPAH & HEMAT ENERGI -->
+    <section id="modul-aksi" class="module-section">
+      <div class="section-header">
+        <span class="kicker">Modul 6 • Pahlawan Cilik Pengurang Sampah &amp; Adaptasi Iklim</span>
+        <h2>Dari Meja Makan hingga Pekarangan Sekolah, Kita Bisa Menjaga Iklim</h2>
+        <p>Listrik di rumah umumnya berasal dari pembakaran batu bara dan minyak, sedangkan sisa makanan di tempat sampah membusuk menjadi gas metana. Langkah kecil kita sehari-hari memberi dampak besar!</p>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Mini Pilah Sampah & Aksi -->
+        <div class="card is-interactive">
+          <div class="masthead-top">
+            <div>
+              <span class="mono-label">Aktivitas Pilah &amp; Aksi</span>
+              <h3>Tentukan Aksi Pahlawan Cilik!</h3>
+            </div>
+            <span class="badge badge-leaf" id="sort-score-badge">Skor: 0 / 6</span>
+          </div>
+          <p class="caption">Ketuk tindakan terbaik untuk setiap benda atau situasi berikut agar emisi karbon dan penyumbatan drainase sekolah berkurang.</p>
+          <div id="sort-game-list" class="detective-list"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetSortGame()">Ulangi Pilah Aksi</button>
+          </div>
+        </div>
+
+        <!-- Checklist Komitmen Kelas (Tersimpan) -->
+        <div class="card is-leaf-highlight">
+          <span class="mono-label">Komitmen Minggu Ini (Tersimpan Otomatis)</span>
+          <h3>Checklist Penjaga Iklim Cilik</h3>
+          <p class="caption">Centang aksi nyata yang sudah atau siap dilakukan di rumah dan sekolah:</p>
+          <div class="detective-list" id="action-checklist">
+            <label class="check-item">
+              <input type="checkbox" id="act-lamp" onchange="toggleActionItem('lamp', this.checked)">
+              <span><strong>Hemat Energi:</strong> Mematikan lampu dan alat elektronik saat tidak digunakan serta memakai cahaya alami siang hari.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="act-plate" onchange="toggleActionItem('plate', this.checked)">
+              <span><strong>Gerakan "Piring Bersih":</strong> Mengambil makanan sesuai porsi agar habis dan tidak menghasilkan gas metana dari sampah organik.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="act-tumbler" onchange="toggleActionItem('tumbler', this.checked)">
+              <span><strong>Kurangi Plastik (4M):</strong> Membawa tumbler dan wadah bekal sendiri untuk mencegah plastik menyumbat saluran air.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="act-walk" onchange="toggleActionItem('walk', this.checked)">
+              <span><strong>Jalan Kaki / Sepeda / Transum:</strong> Berjalan kaki atau bersepeda untuk jarak dekat, dan naik transportasi umum untuk jarak jauh.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="act-tree" onchange="toggleActionItem('tree', this.checked)">
+              <span><strong>Penghijauan &amp; Kompos:</strong> Merawat tanaman di sekolah/rumah untuk menyerap CO₂ serta mengolah sisa daun menjadi kompos.</span>
+            </label>
+          </div>
+          <div class="btn-row">
+            <span class="badge badge-ochre" id="checklist-progress-badge">0 dari 5 Aksi Tercapai</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 7: KUIS GAMESHOW "PETUALANGAN IKLIM" -->
+    <section id="kuis-petualangan" class="module-section">
+      <div class="section-header">
+        <span class="kicker">Modul 7 • Uji Pemahaman IPAS Kelas 4</span>
+        <h2>Kuis Gameshow: Petualangan Iklim</h2>
+        <p>Jawab 12 tantangan pilihan ganda untuk meraih gelar <strong>Penjaga Iklim Cilik</strong>. Nilai akan otomatis tersimpan di Papan Peringkat Lokal dan dikirim ke Google Sheets guru jika sudah terhubung.</p>
+      </div>
+
+      <div class="quiz-stage" id="quiz-container">
+        <!-- Lobby Screen -->
+        <div id="quiz-lobby">
+          <div class="asymmetric-grid">
+            <div class="field-group" style="gap: var(--space-md);">
+              <h3>Siap Memulai Misi Penjaga Iklim?</h3>
+              <p class="caption">Masukkan nama siswa atau nama kelompok dan pilih kelas sebelum memulai gameshow.</p>
+              <div class="form-row-end">
+                <div class="field-group">
+                  <label class="field-label" for="input-student-name">Nama Siswa / Kelompok</label>
+                  <input type="text" id="input-student-name" class="input-control" placeholder="Contoh: Raka Pratama atau Kelompok 1" maxlength="60">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="select-student-class">Kelas</label>
+                  <select id="select-student-class" class="select-control">
+                    <option value="4A">Kelas 4A</option>
+                    <option value="4B">Kelas 4B</option>
+                    <option value="4C">Kelas 4C</option>
+                    <option value="4D">Kelas 4D</option>
+                    <option value="Kelas 4">Kelas 4 Lainnya</option>
+                  </select>
+                </div>
+              </div>
+              <div id="quiz-lobby-error" class="feedback-box is-wrong hidden"></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" onclick="startQuizGameshow()">
+                  <i data-lucide="sparkles" aria-hidden="true"></i>
+                  <span>Mulai Petualangan Iklim (12 Soal)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card is-ochre-tint">
+              <span class="mono-label">Aturan Gameshow</span>
+              <h3>Cara Penilaian</h3>
+              <p>Setiap jawaban benar bernilai <strong>10 poin</strong>. Jika menjawab benar berturut-turut, kamu mendapat <strong>Bonus Streak +2 poin</strong>!</p>
+              <div class="caption">Status Google Sheets: <strong id="lobby-sheets-status">Belum diatur guru (tersimpan lokal)</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Question Screen -->
+        <div id="quiz-active" class="hidden" style="display: grid; gap: var(--space-lg);">
+          <div class="masthead-top">
+            <div class="btn-row">
+              <span class="badge badge-leaf" id="quiz-q-counter">Soal 1 / 12</span>
+              <span class="badge badge-ochre" id="quiz-player-badge">Siswa: -</span>
+            </div>
+            <div class="btn-row">
+              <span class="badge badge-neutral" id="quiz-streak-badge">Streak: 0</span>
+              <span class="badge badge-leaf" id="quiz-score-badge">Skor: 0</span>
+            </div>
+          </div>
+
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 8%;"></div>
+          </div>
+
+          <h3 id="quiz-question-text">Pertanyaan akan tampil di sini.</h3>
+
+          <div class="quiz-options" id="quiz-options-grid"></div>
+
+          <div id="quiz-feedback-panel" class="hidden" style="display: grid; gap: var(--space-md);">
+            <div id="quiz-feedback-box" class="feedback-box"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-quiz-next" onclick="nextQuizQuestion()">Soal Berikutnya</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="quiz-result" class="hidden" style="display: grid; gap: var(--space-lg);">
+          <div class="card is-leaf-highlight">
+            <span class="mono-label">Misi Selesai!</span>
+            <h3 id="result-title-badge">Penjaga Iklim Cilik</h3>
+            <div class="btn-row" style="gap: var(--space-xl);">
+              <div>
+                <div class="caption">Total Skor</div>
+                <div class="key-figure" id="result-final-score">0</div>
+              </div>
+              <div>
+                <div class="caption">Jawaban Benar</div>
+                <div class="key-figure" id="result-correct-count">0 / 12</div>
+              </div>
+              <div>
+                <div class="caption">Akurasi</div>
+                <div class="key-figure" id="result-accuracy">0%</div>
+              </div>
+            </div>
+            <div class="feedback-box is-info" id="result-sheets-sync-msg">Menyimpan hasil ke papan peringkat lokal...</div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="resetQuizToLobby()">Main Lagi (Siswa Berikutnya)</button>
+            <a class="btn btn-secondary" href="#panel-guru" style="text-decoration: none;">Lihat Papan Peringkat &amp; Ekspor</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 8: PAPAN PERINGKAT LOKAL & PANEL PENGATURAN GURU (GOOGLE SHEETS) -->
+    <section id="panel-guru" class="module-section">
+      <div class="section-header">
+        <span class="kicker">Modul 8 • Rekap Nilai Kelas &amp; Integrasi Google Sheets</span>
+        <h2>Papan Peringkat &amp; Pengaturan Guru</h2>
+        <p>Pantau skor seluruh siswa secara lokal, ekspor ke file CSV untuk dibuka di Excel/Google Sheets, atau hubungkan URL Web App Google Apps Script agar setiap hasil kuis terkirim otomatis.</p>
+      </div>
+
+      <!-- Papan Peringkat -->
+      <div class="card is-interactive">
+        <div class="masthead-top">
+          <div>
+            <span class="mono-label">Rekap Hasil Kuis Lokal</span>
+            <h3>Papan Peringkat Kelas</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="syncPendingRows()">
+              <i data-lucide="upload-cloud" aria-hidden="true"></i>
+              <span>Kirim Tertunda ke Sheets</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="exportLeaderboardCsv()">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>Ekspor CSV</span>
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-reset-leaderboard" onclick="resetLeaderboard(this)">Reset Nilai</button>
+          </div>
+        </div>
+
+        <div class="form-row-end">
+          <div class="field-group">
+            <label class="field-label" for="filter-class">Filter Kelas</label>
+            <select id="filter-class" class="select-control" onchange="renderLeaderboard()">
+              <option value="ALL">Semua Kelas</option>
+              <option value="4A">Kelas 4A</option>
+              <option value="4B">Kelas 4B</option>
+              <option value="4C">Kelas 4C</option>
+              <option value="4D">Kelas 4D</option>
+              <option value="Kelas 4">Kelas 4 Lainnya</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sort-leaderboard">Urutkan Berdasarkan</label>
+            <select id="sort-leaderboard" class="select-control" onchange="renderLeaderboard()">
+              <option value="score">Skor Tertinggi</option>
+              <option value="newest">Terbaru Selesai</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="leaderboard-status-msg" class="feedback-box is-info hidden"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama Siswa / Kelompok</th>
+                <th>Kelas</th>
+                <th>Skor</th>
+                <th>Benar</th>
+                <th>Waktu</th>
+                <th>Status Google Sheets</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel Pengaturan Google Sheets Guru -->
+      <div class="card">
+        <span class="mono-label">Konfigurasi Integrasi Guru</span>
+        <h3>Hubungkan dengan Google Sheets (POST Request)</h3>
+        <p class="caption">Tempelkan URL Web App dari Google Apps Script Anda (berakhiran <code>/exec</code>) di bawah ini. Saat siswa menyelesaikan Kuis Petualangan Iklim, data nama, kelas, skor, waktu, dan rincian jawaban akan dikirim otomatis melalui permintaan POST.</p>
+
+        <div class="form-row-end">
+          <div class="field-group">
+            <label class="field-label" for="input-sheets-url">URL Web App Google Apps Script</label>
+            <input type="url" id="input-sheets-url" class="input-control" placeholder="Tempel URL Web App berakhiran /exec">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-school-name">Nama Sekolah / Keterangan (Opsional)</label>
+            <input type="text" id="input-school-name" class="input-control" placeholder="Contoh: SD Negeri Karangmalang">
+          </div>
+        </div>
+
+        <label class="check-item">
+          <input type="checkbox" id="chk-auto-submit" checked onchange="saveTeacherSettings(true)">
+          <span><strong>Kirim Otomatis Saat Kuis Selesai</strong> — otomatis mengirim skor siswa ke Google Sheets begitu soal ke-12 berakhir.</span>
+        </label>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="saveTeacherSettings(false)">
+            <i data-lucide="save" aria-hidden="true"></i>
+            <span>Simpan Pengaturan</span>
+          </button>
+          <button type="button" class="btn btn-tertiary" onclick="testSheetsPost()">
+            <i data-lucide="send" aria-hidden="true"></i>
+            <span>Uji Kirim Data (Test POST)</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="clearSheetsUrl()">Hapus URL</button>
+        </div>
+
+        <div id="teacher-settings-msg" class="feedback-box is-info hidden"></div>
+
+        <details class="guide-box">
+          <summary>Panduan Setup Google Apps Script untuk Guru (3 Langkah Mudah)</summary>
+          <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+            <p class="caption"><strong>Langkah 1:</strong> Buka Google Sheets baru, lalu klik menu <strong>Ekstensi &rarr; Apps Script</strong>.</p>
+            <p class="caption"><strong>Langkah 2:</strong> Hapus isi editor, tempel kode berikut, lalu klik Simpan:</p>
+            <pre class="code-block" id="apps-script-code">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Waktu", "Nama Siswa", "Kelas", "Sekolah",
+      "Skor", "Benar", "Total Soal", "Akurasi (%)",
+      "Predikat", "Durasi (dtk)", "Detail Jawaban"
+    ]);
+  }
+  sheet.appendRow([
+    data.timestamp, data.namaSiswa, data.kelas, data.sekolah,
+    data.skor, data.benar, data.totalSoal, data.akurasi,
+    data.predikat, data.durasiDetik, data.detailJawaban
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="copyAppsScriptCode()">Salin Kode Apps Script</button>
+              <span class="caption" id="copy-code-msg"></span>
+            </div>
+            <p class="caption"><strong>Langkah 3:</strong> Klik <strong>Terapkan (Deploy) &rarr; Deployment Baru &rarr; Aplikasi Web</strong>. Setel <em>Jalankan sebagai: Saya</em> dan <em>Yang memiliki akses: Siapa saja (Anyone)</em>. Salin URL <code>/exec</code> yang muncul, lalu tempel di kolom atas.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <div><strong>IPAS Kelas 4 SD: Perubahan Iklim dan Energi</strong> — Media Pembelajaran Interaktif Papan Digital.</div>
+      <div>Sumber pembelajaran disusun dari Buku Panduan &amp; Buku Siswa IPAS Kelas IV Kurikulum Merdeka (Kemendikbudristek), Modul Literasi dan Aksi Iklim Anak, Materi Edukatif Petualangan Iklim &amp; Kuis Iklim Kelas 4, serta kajian Project-Based Learning (PjBL) Eksperimen Perubahan Iklim SD.</div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. DATA GROUNDED IN SOURCES (Backticks used for all text strings)
+    // =========================================================================
+    var CLIMATE_SYSTEMS = {
+      atmosfer: {
+        title: `Atmosfer — Lapisan Udara`,
+        desc: `Selimut berbagai macam gas yang menyelimuti Bumi dan menjadi tempat terjadinya seluruh gejala cuaca dan iklim, siang maupun malam.`
+      },
+      kriosfer: {
+        title: `Kriosfer — Lapisan Es & Salju`,
+        desc: `Wilayah di daratan maupun lautan tempat air berada dalam bentuk padat seperti es kutub, gletser, salju, es danau, dan permafrost.`
+      },
+      hidrosfer: {
+        title: `Hidrosfer — Sistem Perairan`,
+        desc: `Seluruh air permukaan (laut, sungai, danau) dan air bawah tanah yang menyimpan serta mengalirkan panas di Bumi.`
+      },
+      litosfer: {
+        title: `Litosfer — Kerak & Permukaan Padat`,
+        desc: `Bagian Bumi yang padat meliputi benua dan dasar samudra yang memengaruhi arah angin, curah hujan, dan suhu lokal.`
+      },
+      biosfer: {
+        title: `Biosfer — Ekosistem Makhluk Hidup`,
+        desc: `Seluruh ekosistem tumbuhan, hewan, dan manusia termasuk bahan organik tanah yang berinteraksi menyerap dan melepas karbon.`
+      }
+    };
+
+    var DETECTIVE_SCENARIOS = [
+      {
+        id: 1,
+        text: `Pagi ini langit Bandung cerah, tetapi pukul 15.00 tiba-tiba turun hujan deras disertai angin.`,
+        answer: `cuaca`,
+        explain: `Tepat! Ini terjadi di satu kota dalam waktu singkat (hitungan jam), jadi termasuk Cuaca.`
+      },
+      {
+        id: 2,
+        text: `Indonesia memiliki suhu udara rata-rata sekitar 27°C sepanjang tahun berdasarkan catatan puluhan tahun.`,
+        answer: `iklim`,
+        explain: `Benar! Rata-rata suhu dalam waktu puluhan tahun di wilayah luas disebut Iklim.`
+      },
+      {
+        id: 3,
+        text: `Jepang dan Korea mengalami empat musim secara bergantian setiap tahun akibat letaknya jauh dari khatulistiwa.`,
+        answer: `iklim`,
+        explain: `Betul! Pola musim tahunan yang dipengaruhi letak wilayah di Bumi adalah bagian dari Iklim (Subtropis).`
+      },
+      {
+        id: 4,
+        text: `Siang ini udara di lapangan sekolah terasa sangat lembap dan berangin kencang.`,
+        answer: `cuaca`,
+        explain: `Benar! Kondisi udara pada tempat sempit (lapangan sekolah) pada waktu tertentu adalah Cuaca.`
+      },
+      {
+        id: 5,
+        text: `Para ilmuwan mencatat curah hujan wilayah Asia Tenggara selama 30 tahun untuk memetakan pola hujannya.`,
+        answer: `iklim`,
+        explain: `Tepat! Pencatatan cuaca selama 11 hingga 30 tahun dipakai untuk menentukan Iklim suatu daerah.`
+      },
+      {
+        id: 6,
+        text: `Besok pagi diperkirakan berawan sehingga siswa diimbau membawa payung ke sekolah.`,
+        answer: `cuaca`,
+        explain: `Benar! Perkiraan kondisi udara harian untuk esok pagi adalah prakiraan Cuaca.`
+      }
+    ];
+
+    var MONTHS_SHORT = [`JAN`, `FEB`, `MAR`, `APR`, `MEI`, `JUN`, `JUL`, `AGU`, `SEP`, `OKT`, `NOV`, `DES`];
+    var MONTHS_FULL = [`Januari`, `Februari`, `Maret`, `April`, `Mei`, `Juni`, `Juli`, `Agustus`, `September`, `Oktober`, `November`, `Desember`];
+
+    var SEASON_DATA = {
+      normal: {
+        label: `INDONESIA • IKLIM TROPIS (POLA NORMAL 2 MUSIM)`,
+        caption: `Oktober–Maret adalah Musim Hujan; April–September adalah Musim Kemarau. Ketuk bulan untuk melihat detail.`,
+        types: [`is-peak`, `is-peak`, `is-peak`, `is-prep`, `is-prep`, `is-prep`, `is-prep`, `is-prep`, `is-prep`, `is-peak`, `is-peak`, `is-peak`],
+        details: function (idx) {
+          var isRain = idx <= 2 || idx >= 9;
+          return isRain
+            ? {
+                badge: MONTHS_SHORT[idx] + ` • MUSIM HUJAN`,
+                title: `Bulan ` + MONTHS_FULL[idx] + ` — Musim Hujan Tropis`,
+                desc: `Hujan sering turun membasahi tanah hingga tampak subur dan hijau. Siswa membawa payung atau jas hujan ke sekolah, sementara petani mulai mengolah lahan sawah.`
+              }
+            : {
+                badge: MONTHS_SHORT[idx] + ` • MUSIM KEMARAU`,
+                title: `Bulan ` + MONTHS_FULL[idx] + ` — Musim Kemarau Tropis`,
+                desc: `Curah hujan berkurang dan sinar matahari bersinar terang sepanjang hari. Cocok untuk kegiatan luar ruangan, menjemur hasil panen, dan memakai pakaian yang menyerap keringat.`
+              };
+        }
+      },
+      shifted: {
+        label: `INDONESIA • SAAT TERJADI PERUBAHAN IKLIM`,
+        caption: `Musim menjadi tidak menentu: hujan deras terjadi di musim kemarau memicu banjir, sedangkan kemarau bisa memanjang ekstrem.`,
+        types: [`is-peak`, `is-alert`, `is-peak`, `is-prep`, `is-alert`, `is-prep`, `is-alert`, `is-prep`, `is-prep`, `is-prep`, `is-alert`, `is-peak`],
+        details: function (idx) {
+          var isAlert = idx === 1 || idx === 4 || idx === 6 || idx === 10;
+          if (idx === 4 || idx === 6) {
+            return {
+              badge: MONTHS_SHORT[idx] + ` • CUACA EKSTREM SAAT KEMARAU`,
+              title: `Bulan ` + MONTHS_FULL[idx] + ` — Hujan Deras Tak Menentu`,
+              desc: `Meskipun seharusnya musim kemarau, hujan lebat tiba-tiba turun akibat ketidakpastian iklim. Saluran air yang tersumbat sampah plastik berisiko meluap dan memicu banjir lokal.`
+            };
+          }
+          if (idx === 9 || idx === 10) {
+            return {
+              badge: MONTHS_SHORT[idx] + ` • KEMARAU BERKEPANJANGAN`,
+              title: `Bulan ` + MONTHS_FULL[idx] + ` — Hujan Terlambat Turun`,
+              desc: `Musim kemarau berlangsung lebih panjang dari jadwal normalnya. Suhu udara terasa sangat panas, sumber air cepat menguap, dan lahan pertanian terancam kekeringan.`
+            };
+          }
+          return {
+            badge: MONTHS_SHORT[idx] + (isAlert ? ` • CURAH HUJAN EKSTREM` : ` • TRANSISI TAK MENENTU`),
+            title: `Bulan ` + MONTHS_FULL[idx] + ` — Pola Musim Bergeser`,
+            desc: `Jadwal bercocok tanam petani terganggu karena pergantian hujan dan panas sulit diprediksi dibandingkan beberapa dekade sebelumnya.`
+          };
+        }
+      },
+      subtropis: {
+        label: `JEPANG / KOREA • IKLIM SUBTROPIS (4 MUSIM)`,
+        caption: `Negara yang jauh dari garis khatulistiwa mengalami empat musim berbeda dalam setahun.`,
+        types: [`is-peak`, `is-peak`, `is-prep`, `is-prep`, `is-prep`, `is-alert`, `is-alert`, `is-alert`, `is-prep`, `is-prep`, `is-prep`, `is-peak`],
+        details: function (idx) {
+          if (idx === 11 || idx <= 1) {
+            return {
+              badge: MONTHS_SHORT[idx] + ` • MUSIM DINGIN`,
+              title: `Bulan ` + MONTHS_FULL[idx] + ` — Musim Dingin (Winter)`,
+              desc: `Suhu turun sangat rendah hingga bersalju, siang hari terasa lebih singkat, dan penduduk mengenakan mantel tebal serta penghangat ruangan.`
+            };
+          }
+          if (idx >= 2 && idx <= 4) {
+            return {
+              badge: MONTHS_SHORT[idx] + ` • MUSIM SEMI`,
+              title: `Bulan ` + MONTHS_FULL[idx] + ` — Musim Semi (Spring)`,
+              desc: `Salju mencair, suhu mulai menghangat, dan bunga-bunga bermekaran kembali di taman maupun hutan.`
+            };
+          }
+          if (idx >= 5 && idx <= 7) {
+            return {
+              badge: MONTHS_SHORT[idx] + ` • MUSIM PANAS`,
+              title: `Bulan ` + MONTHS_FULL[idx] + ` — Musim Panas (Summer)`,
+              desc: `Temperatur mencapai angka tertinggi dalam setahun dan waktu siang terasa lebih lama dibanding malam.`
+            };
+          }
+          return {
+            badge: MONTHS_SHORT[idx] + ` • MUSIM GUGUR`,
+            title: `Bulan ` + MONTHS_FULL[idx] + ` — Musim Gugur (Autumn)`,
+            desc: `Suhu mulai menyejuk dan daun-daun pepohonan berubah warna menjadi oranye kecokelatan lalu berguguran.`
+          };
+        }
+      }
+    };
+
+    var SORT_SCENARIOS = [
+      {
+        id: `s1`,
+        item: `Sisa nasi dan sayur di piring makan setelah jam istirahat`,
+        correct: `piring`,
+        options: [
+          { key: `piring`, label: `Habiskan / Piring Bersih` },
+          { key: `plastik`, label: `Buang ke Selokan` },
+          { key: `listrik`, label: `Nyalakan Lampu` }
+        ],
+        explain: `Menghabiskan makanan (Gerakan Piring Bersih) mencegah sisa organik membusuk menjadi gas metana di TPA.`
+      },
+      {
+        id: `s2`,
+        item: `Botol minuman plastik kemasan sekali pakai saat pergi ke sekolah`,
+        correct: `tumbler`,
+        options: [
+          { key: `tumbler`, label: `Ganti dengan Tumbler` },
+          { key: `bakar`, label: `Bakar di Halaman` },
+          { key: `buang`, label: `Tumpuk di Got` }
+        ],
+        explain: `Membawa tumbler sendiri menolak plastik sekali pakai yang mengemisikan gas rumah kaca dan menyumbat saluran air.`
+      },
+      {
+        id: `s3`,
+        item: `Lampu ruang kelas 4 dan kipas angin tetap menyala saat istirahat siang`,
+        correct: `hemat`,
+        options: [
+          { key: `hemat`, label: `Matikan & Pakai Cahaya Alami` },
+          { key: `biarkan`, label: `Biarkan Tetap Menyala` },
+          { key: `tambah`, label: `Nyalakan AC Lebih Dingin` }
+        ],
+        explain: `Listrik umumnya berasal dari pembakaran batu bara. Mematikan lampu saat tak dipakai langsung mengurangi emisi CO₂.`
+      },
+      {
+        id: `s4`,
+        item: `Daun-daun kering berguguran di halaman sekolah`,
+        correct: `kompos`,
+        options: [
+          { key: `kompos`, label: `Olah Menjadi Kompos` },
+          { key: `bakar`, label: `Bakar Bersama Plastik` },
+          { key: `buang`, label: `Buang ke Sungai` }
+        ],
+        explain: `Mengomposkan daun kering mengembalikan nutrisi ke tanah tanpa melepas asap pembakaran maupun metana anaerob.`
+      },
+      {
+        id: `s5`,
+        item: `Berangkat ke rumah teman yang jaraknya hanya 300 meter dari rumah`,
+        correct: `jalan`,
+        options: [
+          { key: `jalan`, label: `Jalan Kaki atau Bersepeda` },
+          { key: `mobil`, label: `Naik Mobil Pribadi` },
+          { key: `motor`, label: `Nyalakan Mesin Motor` }
+        ],
+        explain: `Berjalan kaki atau bersepeda untuk jarak dekat bebas asap knalpot dan menyehatkan tubuh!`
+      },
+      {
+        id: `s6`,
+        item: `Lahan kosong yang gersang dan gundul di sekitar sekolah`,
+        correct: `tanam`,
+        options: [
+          { key: `tanam`, label: `Tanam Pohon (Penghijauan)` },
+          { key: `semen`, label: `Tutup Semua dengan Beton` },
+          { key: `sampah`, label: `Jadikan Tempat Sampah` }
+        ],
+        explain: `Menanam pohon membantu menyerap gas karbondioksida (CO₂), menghasilkan oksigen, dan menjaga serapan air tanah.`
+      }
+    ];
+
+    var QUIZ_QUESTIONS = [
+      {
+        q: `Indonesia terletak di sekitar garis khatulistiwa sehingga memiliki iklim ....`,
+        options: [`Subtropis`, `Tropis`, `Dingin`, `Sedang`],
+        correctIdx: 1,
+        explain: `Wilayah yang mendekati garis khatulistiwa (0°) beriklim Tropis dengan sinar matahari sepanjang tahun.`
+      },
+      {
+        q: `Kondisi atau keadaan rata-rata cuaca pada wilayah yang luas dalam jangka waktu lama (11–30 tahun) disebut ....`,
+        options: [`Cuaca`, `Musim`, `Iklim`, `Angin`],
+        correctIdx: 2,
+        explain: `Cuaca berubah cepat dalam waktu singkat di tempat sempit, sedangkan Iklim adalah rata-rata cuaca dalam jangka waktu lama.`
+      },
+      {
+        q: `Di Indonesia, musim hujan secara normal biasanya terjadi pada bulan ....`,
+        options: [`April – September`, `Oktober – Maret`, `Juni – November`, `Januari – Juni`],
+        correctIdx: 1,
+        explain: `Secara normal, Musim Hujan di Indonesia berlangsung Oktober–Maret dan Musim Kemarau berlangsung April–September.`
+      },
+      {
+        q: `Negara beriklim subtropis seperti Jepang dan Korea memiliki ... musim.`,
+        options: [`2 musim`, `3 musim`, `4 musim`, `1 musim`],
+        correctIdx: 2,
+        explain: `Daerah subtropis memiliki 4 musim yaitu Musim Dingin, Musim Semi, Musim Panas, dan Musim Gugur.`
+      },
+      {
+        q: `Manakah pernyataan yang BENAR mengenai perbedaan cuaca dan iklim?`,
+        options: [
+          `Iklim bisa berubah setiap hari`,
+          `Cuaca bisa berubah setiap saat dalam waktu singkat`,
+          `Musim di Indonesia ada empat`,
+          `Cuaca hanya berubah setiap 30 tahun`
+        ],
+        correctIdx: 1,
+        explain: `Cuaca adalah keadaan udara jangka pendek yang cepat berubah, misalnya pagi cerah lalu sore hujan.`
+      },
+      {
+        q: `Meningkatnya gas karbon dioksida, metana, dan CFC di atmosfer yang memerangkap panas matahari sehingga suhu Bumi naik disebut ....`,
+        options: [`Teori globalisasi`, `Efek rumah kaca`, `Erosi tanah`, `Gaya gesek`],
+        correctIdx: 1,
+        explain: `Efek rumah kaca terjadi ketika lapisan gas rumah kaca di atmosfer memantulkan kembali energi panas ke permukaan Bumi.`
+      },
+      {
+        q: `Manakah yang merupakan gas penyebab efek rumah kaca, KECUALI ....`,
+        options: [`Gas Metana`, `Karbon Dioksida (CO₂)`, `Oksigen (O₂)`, `CFC dari pendingin`],
+        correctIdx: 2,
+        explain: `Oksigen (O₂) adalah gas yang dibutuhkan untuk bernapas dan tidak memerangkap panas seperti CO₂, metana, atau CFC.`
+      },
+      {
+        q: `Pembakaran bahan bakar fosil seperti bensin, solar, dan batu bara berakibat pada ....`,
+        options: [
+          `Menurunnya suhu kutub`,
+          `Meningkatnya gas rumah kaca (CO₂)`,
+          `Meningkatnya kadar oksigen`,
+          `Menghilangnya musim kemarau selamanya`
+        ],
+        correctIdx: 1,
+        explain: `Pembakaran batu bara, minyak bumi, dan bensin melepaskan banyak CO₂ yang menumpuk di atmosfer.`
+      },
+      {
+        q: `Gas metana di lingkungan kita salah satunya terbentuk dari ....`,
+        options: [
+          `Pembusukan sampah organik tanpa oksigen di TPA`,
+          `Penanaman pohon di halaman sekolah`,
+          `Penggunaan botol minum tumbler`,
+          `Cahaya matahari di siang hari`
+        ],
+        correctIdx: 0,
+        explain: `Sisa makanan dan bahan organik yang membusuk di TPA menghasilkan gas metana yang kuat menahan panas.`
+      },
+      {
+        q: `Berikut ini adalah dampak pemanasan global bagi Bumi, KECUALI ....`,
+        options: [
+          `Mencairnya es di kutub dan naiknya permukaan air laut`,
+          `Kekeringan panjang dan krisis air bersih`,
+          `Kepunahan spesies 1.000 kali lebih cepat`,
+          `Semua hutan menjadi lebih aman dari kebakaran`
+        ],
+        correctIdx: 3,
+        explain: `Pemanasan global justru memicu suhu ekstrem dan kekeringan yang memperbesar risiko kebakaran hutan.`
+      },
+      {
+        q: `Berikut adalah usaha menanggulangi pemanasan global, KECUALI ....`,
+        options: [
+          `Mendukung penghijauan dan menanam pohon`,
+          `Melakukan deforestasi (penebangan hutan secara liar)`,
+          `Menghemat listrik dengan mematikan lampu`,
+          `Berjalan kaki atau naik transportasi umum`
+        ],
+        correctIdx: 1,
+        explain: `Penebangan hutan liar (deforestasi) justru mengurangi pohon penyerap CO₂ dan memperparah perubahan iklim.`
+      },
+      {
+        q: `Mengapa gerakan "Piring Bersih" dan membawa tumbler ke sekolah membantu adaptasi iklim?`,
+        options: [
+          `Mengurangi gas metana dari sisa makanan dan mencegah plastik menyumbat drainase`,
+          `Membuat lampu kelas menjadi lebih terang`,
+          `Menambah produksi kantong plastik sekali pakai`,
+          `Mengubah iklim Indonesia menjadi empat musim`
+        ],
+        correctIdx: 0,
+        explain: `Menghabiskan makanan menekan sampah organik penghasil metana, sementara tumbler mencegah banjir akibat saluran tersumbat plastik.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (Persisted via window.notebookAppApi)
+    // =========================================================================
+    var appState = {
+      boardZoom: false,
+      soundEnabled: true,
+      detectiveAnswers: {},
+      sortAnswers: {},
+      checklist: {
+        lamp: false,
+        plate: false,
+        tumbler: false,
+        walk: false,
+        tree: false
+      },
+      teacherSettings: {
+        sheetsUrl: ``,
+        schoolName: ``,
+        autoSubmit: true
+      },
+      leaderboard: []
+    };
+
+    var currentSeasonMode = `normal`;
+    var selectedMonthIdx = 9; // Oktober
+    var carbonChoices = { transport: 0.1, energy: 0.4, food: 0.3, plastic: 0.2 };
+    var carbonChartInstance = null;
+
+    // Ice Lab State
+    var iceSim = {
+      running: false,
+      timerId: null,
+      speed: 1,
+      minutes: 0,
+      maxMinutes: 30,
+      iceA: 100,
+      iceB: 100,
+      tempA: 26.0,
+      tempB: 26.0,
+      historyLabels: [`0m`],
+      historyA: [100],
+      historyB: [100]
+    };
+    var iceChartInstance = null;
+
+    // Quiz Runtime State
+    var quizRuntime = {
+      active: false,
+      studentName: ``,
+      studentClass: `4A`,
+      qIndex: 0,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      answeredCurrent: false,
+      startTimeMs: 0,
+      answersLog: []
+    };
+
+    var audioCtx = null;
+
+    function playTone(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          var AudioContextCls = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextCls) return;
+          audioCtx = new AudioContextCls();
+        }
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        var now = audioCtx.currentTime;
+        if (type === `good`) {
+          osc.type = `sine`;
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === `bad`) {
+          osc.type = `triangle`;
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else {
+          osc.type = `sine`;
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+      } catch (e) {
+        // Ignore audio errors in restricted environments
+      }
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Safe fallback
+      }
+    }
+
+    async function loadSavedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          var loaded = await window.notebookAppApi.getAppState();
+          if (loaded && typeof loaded === `object`) {
+            if (typeof loaded.boardZoom === `boolean`) appState.boardZoom = loaded.boardZoom;
+            if (typeof loaded.soundEnabled === `boolean`) appState.soundEnabled = loaded.soundEnabled;
+            if (loaded.detectiveAnswers) appState.detectiveAnswers = loaded.detectiveAnswers;
+            if (loaded.sortAnswers) appState.sortAnswers = loaded.sortAnswers;
+            if (loaded.checklist) appState.checklist = Object.assign({}, appState.checklist, loaded.checklist);
+            if (loaded.teacherSettings) appState.teacherSettings = Object.assign({}, appState.teacherSettings, loaded.teacherSettings);
+            if (Array.isArray(loaded.leaderboard)) appState.leaderboard = loaded.leaderboard;
+          }
+        }
+      } catch (e) {
+        // Use defaults
+      }
+    }
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // 3. HEADER TOOLS & MODUL 1 (CUACA VS IKLIM)
+    // =========================================================================
+    function toggleBoardZoom() {
+      appState.boardZoom = !appState.boardZoom;
+      applyBoardZoom();
+      persistState();
+    }
+
+    function applyBoardZoom() {
+      document.body.classList.toggle(`board-zoom`, !!appState.boardZoom);
+      var lbl = document.getElementById(`label-board-zoom`);
+      var btn = document.getElementById(`btn-board-zoom`);
+      if (lbl) lbl.textContent = appState.boardZoom ? `Papan Besar: Aktif` : `Mode Papan Besar`;
+      if (btn) btn.classList.toggle(`is-active`, !!appState.boardZoom);
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      applySoundToggle();
+      if (appState.soundEnabled) playTone(`tap`);
+      persistState();
+    }
+
+    function applySoundToggle() {
+      var lbl = document.getElementById(`label-sound-toggle`);
+      var btn = document.getElementById(`btn-sound-toggle`);
+      if (lbl) lbl.textContent = appState.soundEnabled ? `Suara: Aktif` : `Suara: Mati`;
+      if (btn) btn.classList.toggle(`is-active`, !!appState.soundEnabled);
+    }
+
+    function selectClimateSystem(key, btnEl) {
+      var info = CLIMATE_SYSTEMS[key];
+      if (!info) return;
+      var container = document.getElementById(`system-chips`);
+      if (container) {
+        var btns = container.querySelectorAll(`button`);
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.remove(`is-active`);
+        }
+      }
+      if (btnEl) btnEl.classList.add(`is-active`);
+      var titleEl = document.getElementById(`sys-title`);
+      var descEl = document.getElementById(`sys-desc`);
+      if (titleEl) titleEl.textContent = info.title;
+      if (descEl) descEl.textContent = info.desc;
+      playTone(`tap`);
+    }
+
+    function renderDetectiveGame() {
+      var listEl = document.getElementById(`detective-list`);
+      if (!listEl) return;
+      var correctCount = 0;
+      var html = ``;
+      for (var i = 0; i < DETECTIVE_SCENARIOS.length; i++) {
+        var item = DETECTIVE_SCENARIOS[i];
+        var chosen = appState.detectiveAnswers[item.id];
+        var isRight = chosen === item.answer;
+        if (isRight) correctCount++;
+
+        var cuacaCls = chosen === `cuaca` ? (isRight ? `btn-primary` : `btn-danger`) : `btn-secondary`;
+        var iklimCls = chosen === `iklim` ? (isRight ? `btn-primary` : `btn-danger`) : `btn-secondary`;
+
+        html += `<div class="detective-item">`;
+        html += `<p><strong>` + (i + 1) + `.</strong> ` + item.text + `</p>`;
+        html += `<div class="detective-actions">`;
+        html += `<button type="button" class="btn btn-sm ` + cuacaCls + `" onclick="answerDetective(` + item.id + `, 'cuaca')">Cuaca</button>`;
+        html += `<button type="button" class="btn btn-sm ` + iklimCls + `" onclick="answerDetective(` + item.id + `, 'iklim')">Iklim</button>`;
+        html += `</div>`;
+        if (chosen) {
+          html += `<div class="feedback-box ` + (isRight ? `is-correct` : `is-wrong`) + `">`;
+          html += isRight ? item.explain : `Belum tepat. Coba perhatikan jangka waktu dan luas wilayahnya!`;
+          html += `</div>`;
+        }
+        html += `</div>`;
+      }
+      listEl.innerHTML = html;
+      var badge = document.getElementById(`detective-score-badge`);
+      if (badge) badge.textContent = `Skor: ` + correctCount + ` / ` + DETECTIVE_SCENARIOS.length;
+    }
+
+    function answerDetective(id, choice) {
+      appState.detectiveAnswers[id] = choice;
+      var found = null;
+      for (var i = 0; i < DETECTIVE_SCENARIOS.length; i++) {
+        if (DETECTIVE_SCENARIOS[i].id === id) { found = DETECTIVE_SCENARIOS[i]; break; }
+      }
+      if (found) {
+        playTone(found.answer === choice ? `good` : `bad`);
+      }
+      renderDetectiveGame();
+      persistState();
+    }
+
+    function resetDetectiveGame() {
+      appState.detectiveAnswers = {};
+      renderDetectiveGame();
+      persistState();
+    }
+
+    // =========================================================================
+    // 4. MODUL 2: ALMANAK 12 BULAN & MUSIM
+    // =========================================================================
+    function setSeasonMode(mode) {
+      currentSeasonMode = mode;
+      var btnNorm = document.getElementById(`btn-mode-normal`);
+      var btnShift = document.getElementById(`btn-mode-shifted`);
+      var btnSub = document.getElementById(`btn-mode-subtropis`);
+      if (btnNorm) btnNorm.classList.toggle(`is-active`, mode === `normal`);
+      if (btnShift) btnShift.classList.toggle(`is-active`, mode === `shifted`);
+      if (btnSub) btnSub.classList.toggle(`is-active`, mode === `subtropis`);
+      playTone(`tap`);
+      renderSeasonStrip();
+    }
+
+    function selectMonthCell(idx) {
+      selectedMonthIdx = idx;
+      playTone(`tap`);
+      renderSeasonStrip();
+    }
+
+    function renderSeasonStrip() {
+      var cfg = SEASON_DATA[currentSeasonMode];
+      if (!cfg) return;
+      var lbl = document.getElementById(`strip-mode-label`);
+      var cap = document.getElementById(`strip-mode-caption`);
+      var cellsEl = document.getElementById(`season-cells`);
+      if (lbl) lbl.textContent = cfg.label;
+      if (cap) cap.textContent = cfg.caption;
+
+      if (cellsEl) {
+        var html = ``;
+        for (var i = 0; i < MONTHS_SHORT.length; i++) {
+          var cls = `season-cell ` + cfg.types[i] + (i === selectedMonthIdx ? ` is-selected` : ``);
+          html += `<button type="button" class="` + cls + `" onclick="selectMonthCell(` + i + `)">` + MONTHS_SHORT[i] + `</button>`;
+        }
+        cellsEl.innerHTML = html;
+      }
+
+      var detail = cfg.details(selectedMonthIdx);
+      var mBadge = document.getElementById(`month-badge`);
+      var mTitle = document.getElementById(`month-title`);
+      var mDesc = document.getElementById(`month-desc`);
+      if (mBadge) mBadge.textContent = detail.badge;
+      if (mTitle) mTitle.textContent = detail.title;
+      if (mDesc) mDesc.textContent = detail.desc;
+    }
+
+    // =========================================================================
+    // 5. MODUL 3: SIMULATOR EFEK RUMAH KACA
+    // =========================================================================
+    function updateGreenhouseSim(val) {
+      var level = parseInt(val, 10) || 1;
+      var slider = document.getElementById(`slider-ghg`);
+      if (slider && parseInt(slider.value, 10) !== level) slider.value = level;
+
+      var labels = {
+        1: `Level 1 (Alami)`,
+        2: `Level 2 (Mulai Meningkat)`,
+        3: `Level 3 (Menumpuk)`,
+        4: `Level 4 (Tinggi)`,
+        5: `Level 5 (Ekstrem)`
+      };
+      var temps = { 1: `15,0°C`, 2: `15,8°C`, 3: `16,7°C`, 4: `17,6°C`, 5: `18,8°C` };
+      var statuses = {
+        1: `Kondisi Alami (15,0°C)`,
+        2: `Menghangat (15,8°C)`,
+        3: `Pemanasan Awal (16,7°C)`,
+        4: `Pemanasan Global (17,6°C)`,
+        5: `Krisis Panas Ekstrem (18,8°C)`
+      };
+      var ghgLayerNames = {
+        1: `Lapisan Gas Rumah Kaca: Tipis`,
+        2: `Lapisan Gas Rumah Kaca: Sedang`,
+        3: `Lapisan Gas Rumah Kaca: Tebal`,
+        4: `Lapisan Gas Rumah Kaca: Sangat Tebal`,
+        5: `Lapisan Gas Rumah Kaca: Terlalu Padat`
+      };
+      var explanations = {
+        1: `Pada kondisi alami, sebagian panas matahari keluar ke angkasa dan sebagian kecil ditahan agar suhu malam hari tetap hangat dan layak huni.`,
+        2: `Emisi gas karbon dan metana mulai bertambah. Lebih banyak radiasi panas matahari dipantulkan kembali ke permukaan Bumi.`,
+        3: `Gas rumah kaca menebal di atmosfer. Suhu udara mulai terasa lebih gerah dan pola hujan mulai tidak menentu.`,
+        4: `Banyak panas terperangkap di dalam Bumi! Es di kutub mulai mencair lebih cepat dan kekeringan panjang meluas.`,
+        5: `Efek rumah kaca berlebih memicu pemanasan global parah: cuaca ekstrem, permukaan laut naik, dan ancaman krisis air bersih.`
+      };
+
+      var lblEl = document.getElementById(`ghg-level-label`);
+      var badgeEl = document.getElementById(`ghg-status-badge`);
+      var expEl = document.getElementById(`ghg-explanation`);
+      var svgLayer = document.getElementById(`svg-ghg-layer`);
+      var svgEscape = document.getElementById(`svg-heat-escape`);
+      var svgEscHead = document.getElementById(`svg-escape-head`);
+      var svgTrap1 = document.getElementById(`svg-heat-trap-1`);
+      var svgTrapH1 = document.getElementById(`svg-trap-head-1`);
+      var svgTrap2 = document.getElementById(`svg-heat-trap-2`);
+      var svgTrapH2 = document.getElementById(`svg-trap-head-2`);
+      var svgGhgTxt = document.getElementById(`svg-ghg-text`);
+      var svgTempTxt = document.getElementById(`svg-earth-temp-text`);
+
+      if (lblEl) lblEl.textContent = labels[level];
+      if (badgeEl) {
+        badgeEl.textContent = statuses[level];
+        badgeEl.className = `badge ` + (level <= 2 ? `badge-leaf` : level === 3 ? `badge-ochre` : `badge-error`);
+      }
+      if (expEl) {
+        expEl.textContent = explanations[level];
+        expEl.className = `feedback-box ` + (level <= 2 ? `is-correct` : level === 3 ? `is-info` : `is-wrong`);
+      }
+
+      var layerOpacity = 0.25 + (level - 1) * 0.16;
+      var escapeOpacity = Math.max(0.18, 1 - (level - 1) * 0.2);
+      var trap1Op = Math.min(1, 0.2 + (level - 1) * 0.2);
+      var trap2Op = level >= 3 ? Math.min(1, (level - 2) * 0.32) : 0.08;
+
+      if (svgLayer) svgLayer.setAttribute(`opacity`, layerOpacity.toFixed(2));
+      if (svgEscape) svgEscape.setAttribute(`opacity`, escapeOpacity.toFixed(2));
+      if (svgEscHead) svgEscHead.setAttribute(`opacity`, escapeOpacity.toFixed(2));
+      if (svgTrap1) svgTrap1.setAttribute(`opacity`, trap1Op.toFixed(2));
+      if (svgTrapH1) svgTrapH1.setAttribute(`opacity`, trap1Op.toFixed(2));
+      if (svgTrap2) svgTrap2.setAttribute(`opacity`, trap2Op.toFixed(2));
+      if (svgTrapH2) svgTrapH2.setAttribute(`opacity`, trap2Op.toFixed(2));
+      if (svgGhgTxt) svgGhgTxt.textContent = ghgLayerNames[level];
+      if (svgTempTxt) svgTempTxt.textContent = `PERMUKAAN BUMI • RATA-RATA ` + temps[level];
+    }
+
+    function syncGhgFromSources() {
+      var count = 1;
+      var ids = [`chk-fosil`, `chk-metana`, `chk-hutan`, `chk-cfc`];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el && el.checked) count++;
+      }
+      playTone(`tap`);
+      updateGreenhouseSim(count);
+    }
+
+    // =========================================================================
+    // 6. MODUL 4: KALKULATOR JEJAK KARBON & CHART
+    // =========================================================================
+    function setCarbonChoice(category, value, btnEl) {
+      carbonChoices[category] = value;
+      var groupIds = {
+        transport: `calc-transport`,
+        energy: `calc-energy`,
+        food: `calc-food`,
+        plastic: `calc-plastic`
+      };
+      var group = document.getElementById(groupIds[category]);
+      if (group) {
+        var chips = group.querySelectorAll(`.choice-chip`);
+        for (var i = 0; i < chips.length; i++) chips[i].classList.remove(`is-selected`);
+      }
+      if (btnEl) btnEl.classList.add(`is-selected`);
+      playTone(`tap`);
+      updateCarbonCalculator();
+    }
+
+    function updateCarbonCalculator() {
+      var total = carbonChoices.transport + carbonChoices.energy + carbonChoices.food + carbonChoices.plastic;
+      var formatted = total.toFixed(1).replace(`.`, `,`) + ` kg CO₂e`;
+      var scoreEl = document.getElementById(`carbon-total-score`);
+      var tierEl = document.getElementById(`carbon-tier-badge`);
+      var adviceEl = document.getElementById(`carbon-advice`);
+      if (scoreEl) scoreEl.textContent = formatted;
+
+      if (total <= 1.5) {
+        if (tierEl) { tierEl.textContent = `Penjaga Bumi Teladan`; tierEl.className = `badge badge-leaf`; }
+        if (adviceEl) {
+          adviceEl.className = `feedback-box is-correct`;
+          adviceEl.textContent = `Luar biasa! Kebiasaanmu sudah sangat rendah emisi. Ajak teman sekelas membawa tumbler dan menghabiskan makanan agar gas metana berkurang.`;
+        }
+      } else if (total <= 3.2) {
+        if (tierEl) { tierEl.textContent = `Emisi Sedang — Bisa Dikurangi`; tierEl.className = `badge badge-ochre`; }
+        if (adviceEl) {
+          adviceEl.className = `feedback-box is-info`;
+          adviceEl.textContent = `Sudah cukup baik, tetapi masih ada emisi yang bisa ditekan! Coba matikan lampu saat siang atau ganti kemasan plastik dengan wadah bekal.`;
+        }
+      } else {
+        if (tierEl) { tierEl.textContent = `Emisi Tinggi — Ayo Berubah!`; tierEl.className = `badge badge-error`; }
+        if (adviceEl) {
+          adviceEl.className = `feedback-box is-wrong`;
+          adviceEl.textContent = `Jejak karbon harianmu masih tinggi. Kurangi perjalanan motor pribadi untuk jarak dekat, habiskan makanan di piring, dan matikan listrik yang tidak perlu.`;
+        }
+      }
+
+      if (carbonChartInstance) {
+        carbonChartInstance.data.datasets[0].data = [
+          carbonChoices.transport,
+          carbonChoices.energy,
+          carbonChoices.food,
+          carbonChoices.plastic
+        ];
+        carbonChartInstance.update();
+      }
+    }
+
+    function initCarbonChart() {
+      var canvas = document.getElementById(`carbon-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      var ctx = canvas.getContext(`2d`);
+      carbonChartInstance = new Chart(ctx, {
+        type: `bar`,
+        data: {
+          labels: [`Transportasi`, `Listrik`, `Makanan`, `Plastik`],
+          datasets: [{
+            label: `Emisi (kg CO₂e/hari)`,
+            data: [carbonChoices.transport, carbonChoices.energy, carbonChoices.food, carbonChoices.plastic],
+            backgroundColor: [
+              getCssToken(`--data-1`),
+              getCssToken(`--data-2`),
+              getCssToken(`--data-3`),
+              getCssToken(`--data-4`)
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              suggestedMax: 2.0,
+              grid: { color: getCssToken(`--outline-variant`) },
+              ticks: { color: getCssToken(`--on-surface-variant`) }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: getCssToken(`--on-surface`), font: { weight: `bold` } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. MODUL 5: SIMULATOR EKSPERIMEN "ES MENCAIR LEBIH CEPAT"
+    // =========================================================================
+    function initIceChart() {
+      var canvas = document.getElementById(`ice-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      var ctx = canvas.getContext(`2d`);
+      iceChartInstance = new Chart(ctx, {
+        type: `line`,
+        data: {
+          labels: iceSim.historyLabels,
+          datasets: [
+            {
+              label: `Wadah A (Udara Terbuka)`,
+              data: iceSim.historyA,
+              borderColor: getCssToken(`--data-4`),
+              backgroundColor: getCssToken(`--data-4`),
+              borderWidth: 3,
+              tension: 0.25,
+              pointRadius: 2
+            },
+            {
+              label: `Wadah B (Efek Rumah Kaca)`,
+              data: iceSim.historyB,
+              borderColor: getCssToken(`--data-3`),
+              backgroundColor: getCssToken(`--data-3`),
+              borderWidth: 3,
+              tension: 0.25,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: {
+              position: `bottom`,
+              labels: { color: getCssToken(`--on-surface`) }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              title: { display: true, text: `Massa Es (%)`, color: getCssToken(`--on-surface-variant`) },
+              grid: { color: getCssToken(`--outline-variant`) },
+              ticks: { color: getCssToken(`--on-surface-variant`) }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: getCssToken(`--on-surface-variant`) }
+            }
+          }
+        }
+      });
+    }
+
+    function updateIceVisuals() {
+      var timerBadge = document.getElementById(`ice-timer-badge`);
+      if (timerBadge) timerBadge.textContent = `Waktu: ` + String(iceSim.minutes).padStart(2, `0`) + `:00 Menit`;
+
+      var readoutA = document.getElementById(`svg-readout-a`);
+      var readoutB = document.getElementById(`svg-readout-b`);
+      if (readoutA) readoutA.textContent = `Es: ` + Math.round(iceSim.iceA) + `% • ` + iceSim.tempA.toFixed(1).replace(`.`, `,`) + `°C`;
+      if (readoutB) readoutB.textContent = `Es: ` + Math.round(iceSim.iceB) + `% • ` + iceSim.tempB.toFixed(1).replace(`.`, `,`) + `°C`;
+
+      // Scale ice blocks & water puddle in SVG
+      var scaleA = Math.sqrt(Math.max(0, iceSim.iceA) / 100);
+      var sizeA = 80 * scaleA;
+      var iceRectA = document.getElementById(`svg-ice-a`);
+      var waterRectA = document.getElementById(`svg-water-a`);
+      if (iceRectA) {
+        iceRectA.setAttribute(`width`, sizeA.toFixed(1));
+        iceRectA.setAttribute(`height`, sizeA.toFixed(1));
+        iceRectA.setAttribute(`x`, (155 - sizeA / 2).toFixed(1));
+        iceRectA.setAttribute(`y`, (255 - sizeA).toFixed(1));
+        iceRectA.setAttribute(`opacity`, iceSim.iceA > 1 ? `1` : `0`);
+      }
+      if (waterRectA) {
+        var whA = 3 + (100 - iceSim.iceA) * 0.42;
+        waterRectA.setAttribute(`height`, whA.toFixed(1));
+        waterRectA.setAttribute(`y`, (258 - whA).toFixed(1));
+      }
+
+      var scaleB = Math.sqrt(Math.max(0, iceSim.iceB) / 100);
+      var sizeB = 80 * scaleB;
+      var iceRectB = document.getElementById(`svg-ice-b`);
+      var waterRectB = document.getElementById(`svg-water-b`);
+      if (iceRectB) {
+        iceRectB.setAttribute(`width`, sizeB.toFixed(1));
+        iceRectB.setAttribute(`height`, sizeB.toFixed(1));
+        iceRectB.setAttribute(`x`, (445 - sizeB / 2).toFixed(1));
+        iceRectB.setAttribute(`y`, (255 - sizeB).toFixed(1));
+        iceRectB.setAttribute(`opacity`, iceSim.iceB > 1 ? `1` : `0`);
+      }
+      if (waterRectB) {
+        var whB = 3 + (100 - iceSim.iceB) * 0.42;
+        waterRectB.setAttribute(`height`, whB.toFixed(1));
+        waterRectB.setAttribute(`y`, (258 - whB).toFixed(1));
+      }
+
+      // Thermometers (25°C -> height 40, 42°C -> height 110)
+      var mercA = document.getElementById(`svg-mercury-a`);
+      var mercB = document.getElementById(`svg-mercury-b`);
+      if (mercA) {
+        var hA = Math.min(115, 35 + (iceSim.tempA - 25) * 4.5);
+        mercA.setAttribute(`height`, hA.toFixed(1));
+        mercA.setAttribute(`y`, (247 - hA).toFixed(1));
+      }
+      if (mercB) {
+        var hB = Math.min(115, 35 + (iceSim.tempB - 25) * 4.5);
+        mercB.setAttribute(`height`, hB.toFixed(1));
+        mercB.setAttribute(`y`, (247 - hB).toFixed(1));
+      }
+
+      if (iceChartInstance) {
+        iceChartInstance.data.labels = iceSim.historyLabels;
+        iceChartInstance.data.datasets[0].data = iceSim.historyA;
+        iceChartInstance.data.datasets[1].data = iceSim.historyB;
+        iceChartInstance.update();
+      }
+    }
+
+    function stepIceSimulation() {
+      if (iceSim.minutes >= iceSim.maxMinutes || (iceSim.iceA <= 0 && iceSim.iceB <= 0)) {
+        stopIceSimulation();
+        var concl = document.getElementById(`ice-conclusion`);
+        if (concl) {
+          concl.className = `feedback-box is-correct`;
+          concl.innerHTML = `<strong>Kesimpulan Eksperimen:</strong> Es di <strong>Wadah B (Efek Rumah Kaca)</strong> mencair jauh lebih cepat karena panas matahari terperangkap dan suhu mencapai ` + iceSim.tempB.toFixed(1).replace(`.`, `,`) + `°C (dibanding Wadah A ` + iceSim.tempA.toFixed(1).replace(`.`, `,`) + `°C). Hal yang sama terjadi pada es di kutub Bumi!`;
+        }
+        playTone(`good`);
+        return;
+      }
+
+      var sunSel = document.getElementById(`select-sunlight`);
+      var ghgSel = document.getElementById(`select-ghg-jar`);
+      var sunFactor = sunSel ? parseFloat(sunSel.value) : 1.5;
+      var ghgFactor = ghgSel ? parseFloat(ghgSel.value) : 1.75;
+
+      iceSim.minutes += 1;
+      var meltA = 1.65 * sunFactor;
+      var meltB = 1.65 * sunFactor * ghgFactor;
+
+      iceSim.iceA = Math.max(0, iceSim.iceA - meltA);
+      iceSim.iceB = Math.max(0, iceSim.iceB - meltB);
+      iceSim.tempA = Math.min(34.5, iceSim.tempA + 0.16 * sunFactor);
+      iceSim.tempB = Math.min(43.5, iceSim.tempB + 0.25 * sunFactor * ghgFactor);
+
+      iceSim.historyLabels.push(iceSim.minutes + `m`);
+      iceSim.historyA.push(Math.round(iceSim.iceA));
+      iceSim.historyB.push(Math.round(iceSim.iceB));
+
+      updateIceVisuals();
+    }
+
+    function toggleIceSimulation() {
+      if (iceSim.running) {
+        stopIceSimulation();
+      } else {
+        if (iceSim.minutes >= iceSim.maxMinutes) resetIceLab();
+        iceSim.running = true;
+        var lbl = document.getElementById(`label-ice-start`);
+        if (lbl) lbl.textContent = `Jeda Eksperimen`;
+        var intervalMs = iceSim.speed === 1 ? 600 : iceSim.speed === 5 ? 180 : 90;
+        iceSim.timerId = setInterval(stepIceSimulation, intervalMs);
+        var concl = document.getElementById(`ice-conclusion`);
+        if (concl) {
+          concl.className = `feedback-box is-info`;
+          concl.textContent = `Eksperimen sedang berlangsung... Amati kenaikan suhu pada termometer Wadah B dibandingkan Wadah A!`;
+        }
+      }
+    }
+
+    function stopIceSimulation() {
+      iceSim.running = false;
+      if (iceSim.timerId) {
+        clearInterval(iceSim.timerId);
+        iceSim.timerId = null;
+      }
+      var lbl = document.getElementById(`label-ice-start`);
+      if (lbl) lbl.textContent = `Lanjutkan Eksperimen`;
+    }
+
+    function cycleIceSpeed() {
+      iceSim.speed = iceSim.speed === 1 ? 5 : iceSim.speed === 5 ? 10 : 1;
+      var btn = document.getElementById(`btn-ice-speed`);
+      if (btn) btn.textContent = `Kecepatan: ` + iceSim.speed + `×`;
+      if (iceSim.running) {
+        stopIceSimulation();
+        toggleIceSimulation();
+      }
+    }
+
+    function resetIceLab() {
+      stopIceSimulation();
+      iceSim.minutes = 0;
+      iceSim.iceA = 100;
+      iceSim.iceB = 100;
+      iceSim.tempA = 26.0;
+      iceSim.tempB = 26.0;
+      iceSim.historyLabels = [`0m`];
+      iceSim.historyA = [100];
+      iceSim.historyB = [100];
+      var lbl = document.getElementById(`label-ice-start`);
+      if (lbl) lbl.textContent = `Mulai Eksperimen`;
+      var concl = document.getElementById(`ice-conclusion`);
+      if (concl) {
+        concl.className = `feedback-box is-info`;
+        concl.innerHTML = `Tekan <strong>Mulai Eksperimen</strong> untuk mengamati wadah mana yang paling cepat panas dan mencairkan es.`;
+      }
+      updateIceVisuals();
+    }
+
+    // =========================================================================
+    // 8. MODUL 6: PILAH AKSI & CHECKLIST
+    // =========================================================================
+    function renderSortGame() {
+      var listEl = document.getElementById(`sort-game-list`);
+      if (!listEl) return;
+      var score = 0;
+      var html = ``;
+      for (var i = 0; i < SORT_SCENARIOS.length; i++) {
+        var s = SORT_SCENARIOS[i];
+        var chosen = appState.sortAnswers[s.id];
+        var isRight = chosen === s.correct;
+        if (isRight) score++;
+
+        html += `<div class="detective-item">`;
+        html += `<p><strong>` + (i + 1) + `.</strong> ` + s.item + `</p>`;
+        html += `<div class="detective-actions">`;
+        for (var j = 0; j < s.options.length; j++) {
+          var opt = s.options[j];
+          var cls = `btn-secondary`;
+          if (chosen === opt.key) cls = isRight ? `btn-primary` : `btn-danger`;
+          html += `<button type="button" class="btn btn-sm ` + cls + `" onclick="answerSortGame('` + s.id + `', '` + opt.key + `')">` + opt.label + `</button>`;
+        }
+        html += `</div>`;
+        if (chosen) {
+          html += `<div class="feedback-box ` + (isRight ? `is-correct` : `is-wrong`) + `">`;
+          html += isRight ? s.explain : `Pilihan itu bisa mencemari lingkungan atau menambah emisi. Coba pilih langkah Pahlawan Cilik!`;
+          html += `</div>`;
+        }
+        html += `</div>`;
+      }
+      listEl.innerHTML = html;
+      var badge = document.getElementById(`sort-score-badge`);
+      if (badge) badge.textContent = `Skor: ` + score + ` / ` + SORT_SCENARIOS.length;
+    }
+
+    function answerSortGame(id, key) {
+      appState.sortAnswers[id] = key;
+      for (var i = 0; i < SORT_SCENARIOS.length; i++) {
+        if (SORT_SCENARIOS[i].id === id) {
+          playTone(SORT_SCENARIOS[i].correct === key ? `good` : `bad`);
+          break;
+        }
+      }
+      renderSortGame();
+      persistState();
+    }
+
+    function resetSortGame() {
+      appState.sortAnswers = {};
+      renderSortGame();
+      persistState();
+    }
+
+    function toggleActionItem(key, checked) {
+      appState.checklist[key] = !!checked;
+      playTone(checked ? `good` : `tap`);
+      renderChecklist();
+      persistState();
+    }
+
+    function renderChecklist() {
+      var keys = [`lamp`, `plate`, `tumbler`, `walk`, `tree`];
+      var done = 0;
+      for (var i = 0; i < keys.length; i++) {
+        var el = document.getElementById(`act-` + keys[i]);
+        if (el) el.checked = !!appState.checklist[keys[i]];
+        if (appState.checklist[keys[i]]) done++;
+      }
+      var badge = document.getElementById(`checklist-progress-badge`);
+      if (badge) badge.textContent = done + ` dari 5 Aksi Tercapai`;
+    }
+
+    // =========================================================================
+    // 9. MODUL 7: KUIS GAMESHOW "PETUALANGAN IKLIM"
+    // =========================================================================
+    function startQuizGameshow() {
+      var nameInput = document.getElementById(`input-student-name`);
+      var classSelect = document.getElementById(`select-student-class`);
+      var errEl = document.getElementById(`quiz-lobby-error`);
+
+      var studentName = nameInput ? nameInput.value.trim() : ``;
+      var studentClass = classSelect ? classSelect.value : `4A`;
+
+      if (studentName.length < 2) {
+        if (errEl) {
+          errEl.textContent = `Tuliskan nama siswa atau nama kelompok minimal 2 huruf sebelum memulai kuis.`;
+          errEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add(`hidden`);
+
+      quizRuntime = {
+        active: true,
+        studentName: studentName,
+        studentClass: studentClass,
+        qIndex: 0,
+        score: 0,
+        correctCount: 0,
+        streak: 0,
+        answeredCurrent: false,
+        startTimeMs: Date.now(),
+        answersLog: []
+      };
+
+      var lobby = document.getElementById(`quiz-lobby`);
+      var activeEl = document.getElementById(`quiz-active`);
+      var resultEl = document.getElementById(`quiz-result`);
+      if (lobby) lobby.classList.add(`hidden`);
+      if (resultEl) resultEl.classList.add(`hidden`);
+      if (activeEl) activeEl.classList.remove(`hidden`);
+
+      playTone(`tap`);
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      var qObj = QUIZ_QUESTIONS[quizRuntime.qIndex];
+      if (!qObj) return;
+
+      var total = QUIZ_QUESTIONS.length;
+      var qCounter = document.getElementById(`quiz-q-counter`);
+      var pBadge = document.getElementById(`quiz-player-badge`);
+      var sBadge = document.getElementById(`quiz-streak-badge`);
+      var scBadge = document.getElementById(`quiz-score-badge`);
+      var progFill = document.getElementById(`quiz-progress-fill`);
+      var qText = document.getElementById(`quiz-question-text`);
+      var optGrid = document.getElementById(`quiz-options-grid`);
+      var fbPanel = document.getElementById(`quiz-feedback-panel`);
+
+      if (qCounter) qCounter.textContent = `Soal ` + (quizRuntime.qIndex + 1) + ` / ` + total;
+      if (pBadge) pBadge.textContent = quizRuntime.studentName + ` (` + quizRuntime.studentClass + `)`;
+      if (sBadge) sBadge.textContent = `Streak: ` + quizRuntime.streak;
+      if (scBadge) scBadge.textContent = `Skor: ` + quizRuntime.score;
+      if (progFill) progFill.style.width = Math.round(((quizRuntime.qIndex + 1) / total) * 100) + `%`;
+      if (qText) qText.textContent = qObj.q;
+      if (fbPanel) fbPanel.classList.add(`hidden`);
+
+      if (optGrid) {
+        var letters = [`A`, `B`, `C`, `D`];
+        var html = ``;
+        for (var i = 0; i < qObj.options.length; i++) {
+          html += `<button type="button" class="quiz-option-btn" id="quiz-opt-` + i + `" onclick="selectQuizAnswer(` + i + `)">`;
+          html += `<span class="option-letter">` + letters[i] + `</span>`;
+          html += `<span>` + qObj.options[i] + `</span>`;
+          html += `</button>`;
+        }
+        optGrid.innerHTML = html;
+      }
+      quizRuntime.answeredCurrent = false;
+    }
+
+    function selectQuizAnswer(selectedIdx) {
+      if (quizRuntime.answeredCurrent) return;
+      quizRuntime.answeredCurrent = true;
+
+      var qObj = QUIZ_QUESTIONS[quizRuntime.qIndex];
+      var isCorrect = selectedIdx === qObj.correctIdx;
+
+      if (isCorrect) {
+        quizRuntime.correctCount += 1;
+        quizRuntime.streak += 1;
+        var bonus = quizRuntime.streak > 1 ? 2 : 0;
+        quizRuntime.score += 10 + bonus;
+        playTone(`good`);
+      } else {
+        quizRuntime.streak = 0;
+        playTone(`bad`);
+      }
+
+      quizRuntime.answersLog.push(`S` + (quizRuntime.qIndex + 1) + `:` + (isCorrect ? `B` : `S`));
+
+      for (var i = 0; i < qObj.options.length; i++) {
+        var btn = document.getElementById(`quiz-opt-` + i);
+        if (!btn) continue;
+        btn.disabled = true;
+        if (i === qObj.correctIdx) {
+          btn.classList.add(`is-correct`);
+        } else if (i === selectedIdx && !isCorrect) {
+          btn.classList.add(`is-wrong`);
+        }
+      }
+
+      var sBadge = document.getElementById(`quiz-streak-badge`);
+      var scBadge = document.getElementById(`quiz-score-badge`);
+      if (sBadge) sBadge.textContent = `Streak: ` + quizRuntime.streak;
+      if (scBadge) scBadge.textContent = `Skor: ` + quizRuntime.score;
+
+      var fbPanel = document.getElementById(`quiz-feedback-panel`);
+      var fbBox = document.getElementById(`quiz-feedback-box`);
+      var nextBtn = document.getElementById(`btn-quiz-next`);
+      if (fbBox) {
+        fbBox.className = `feedback-box ` + (isCorrect ? `is-correct` : `is-wrong`);
+        fbBox.innerHTML = (isCorrect ? `<strong>Benar!</strong> ` : `<strong>Belum Tepat.</strong> `) + qObj.explain;
+      }
+      if (nextBtn) {
+        nextBtn.textContent = quizRuntime.qIndex >= QUIZ_QUESTIONS.length - 1 ? `Lihat Hasil & Simpan Skor` : `Soal Berikutnya`;
+      }
+      if (fbPanel) fbPanel.classList.remove(`hidden`);
+    }
+
+    function nextQuizQuestion() {
+      if (quizRuntime.qIndex < QUIZ_QUESTIONS.length - 1) {
+        quizRuntime.qIndex += 1;
+        renderQuizQuestion();
+      } else {
+        finishQuizGameshow();
+      }
+    }
+
+    async function finishQuizGameshow() {
+      var activeEl = document.getElementById(`quiz-active`);
+      var resultEl = document.getElementById(`quiz-result`);
+      if (activeEl) activeEl.classList.add(`hidden`);
+      if (resultEl) resultEl.classList.remove(`hidden`);
+
+      var total = QUIZ_QUESTIONS.length;
+      var accuracy = Math.round((quizRuntime.correctCount / total) * 100);
+      var durasiDetik = Math.max(1, Math.round((Date.now() - quizRuntime.startTimeMs) / 1000));
+      var predikat = accuracy >= 85 ? `Duta Iklim Utama` : accuracy >= 65 ? `Pahlawan Bumi Cilik` : `Penjaga Iklim Pemula`;
+
+      var rTitle = document.getElementById(`result-title-badge`);
+      var rScore = document.getElementById(`result-final-score`);
+      var rCount = document.getElementById(`result-correct-count`);
+      var rAcc = document.getElementById(`result-accuracy`);
+      if (rTitle) rTitle.textContent = quizRuntime.studentName + ` — ` + predikat;
+      if (rScore) rScore.textContent = String(quizRuntime.score);
+      if (rCount) rCount.textContent = quizRuntime.correctCount + ` / ` + total;
+      if (rAcc) rAcc.textContent = accuracy + `%`;
+
+      var record = {
+        id: `rec_` + Date.now() + `_` + Math.floor(Math.random() * 1000),
+        timestamp: new Date().toLocaleString(`id-ID`),
+        isoTime: Date.now(),
+        namaSiswa: quizRuntime.studentName,
+        kelas: quizRuntime.studentClass,
+        sekolah: appState.teacherSettings.schoolName || `-`,
+        skor: quizRuntime.score,
+        benar: quizRuntime.correctCount,
+        totalSoal: total,
+        akurasi: accuracy,
+        predikat: predikat,
+        durasiDetik: durasiDetik,
+        detailJawaban: quizRuntime.answersLog.join(`, `),
+        sheetsStatus: `Lokal Saja`
+      };
+
+      appState.leaderboard.unshift(record);
+      renderLeaderboard();
+      await persistState();
+
+      var syncMsg = document.getElementById(`result-sheets-sync-msg`);
+      var url = (appState.teacherSettings.sheetsUrl || ``).trim();
+      if (url && appState.teacherSettings.autoSubmit) {
+        if (syncMsg) {
+          syncMsg.className = `feedback-box is-info`;
+          syncMsg.textContent = `Mengirim skor ke Google Sheets guru...`;
+        }
+        var ok = await postRecordToGoogleSheets(url, record);
+        record.sheetsStatus = ok ? `Terkirim` : `Gagal Kirim`;
+        if (syncMsg) {
+          syncMsg.className = `feedback-box ` + (ok ? `is-correct` : `is-wrong`);
+          syncMsg.textContent = ok
+            ? `Berhasil! Nilai telah dikirim ke Google Sheets guru dan tercatat di papan peringkat lokal.`
+            : `Nilai tersimpan di papan peringkat lokal, tetapi gagal mengirim ke Google Sheets. Periksa URL Web App di Panel Guru.`;
+        }
+        renderLeaderboard();
+        await persistState();
+      } else {
+        if (syncMsg) {
+          syncMsg.className = `feedback-box is-info`;
+          syncMsg.textContent = `Skor tersimpan di Papan Peringkat Lokal. (Guru dapat mengatur URL Google Sheets di Modul 8 untuk pengiriman otomatis).`;
+        }
+      }
+    }
+
+    function resetQuizToLobby() {
+      var lobby = document.getElementById(`quiz-lobby`);
+      var activeEl = document.getElementById(`quiz-active`);
+      var resultEl = document.getElementById(`quiz-result`);
+      var nameInput = document.getElementById(`input-student-name`);
+      if (nameInput) nameInput.value = ``;
+      if (activeEl) activeEl.classList.add(`hidden`);
+      if (resultEl) resultEl.classList.add(`hidden`);
+      if (lobby) lobby.classList.remove(`hidden`);
+    }
+
+    // =========================================================================
+    // 10. MODUL 8: GOOGLE SHEETS POST, PAPAN PERINGKAT & EKSPOR CSV
+    // =========================================================================
+    function isValidAppsScriptUrl(url) {
+      var trimmed = (url || ``).trim();
+      return /^https:\/\/[a-z0-9.-]+/i.test(trimmed);
+    }
+
+    async function postRecordToGoogleSheets(url, record) {
+      if (!isValidAppsScriptUrl(url)) return false;
+      try {
+        var payload = {
+          timestamp: record.timestamp,
+          namaSiswa: record.namaSiswa,
+          kelas: record.kelas,
+          sekolah: record.sekolah,
+          skor: record.skor,
+          benar: record.benar,
+          totalSoal: record.totalSoal,
+          akurasi: record.akurasi,
+          predikat: record.predikat,
+          durasiDetik: record.durasiDetik,
+          detailJawaban: record.detailJawaban
+        };
+        await fetch(url, {
+          method: `POST`,
+          mode: `no-cors`,
+          headers: {
+            'Content-Type': `text/plain;charset=utf-8`
+          },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function applyTeacherSettingsUI() {
+      var urlEl = document.getElementById(`input-sheets-url`);
+      var schEl = document.getElementById(`input-school-name`);
+      var autoEl = document.getElementById(`chk-auto-submit`);
+      var lobbyStatus = document.getElementById(`lobby-sheets-status`);
+
+      if (urlEl) urlEl.value = appState.teacherSettings.sheetsUrl || ``;
+      if (schEl) schEl.value = appState.teacherSettings.schoolName || ``;
+      if (autoEl) autoEl.checked = appState.teacherSettings.autoSubmit !== false;
+
+      if (lobbyStatus) {
+        if (isValidAppsScriptUrl(appState.teacherSettings.sheetsUrl)) {
+          lobbyStatus.textContent = appState.teacherSettings.autoSubmit
+            ? `Terhubung — kirim otomatis aktif`
+            : `Terhubung — pengiriman manual di Papan Peringkat`;
+        } else {
+          lobbyStatus.textContent = `Belum diatur guru (tersimpan lokal)`;
+        }
+      }
+    }
+
+    async function saveTeacherSettings(silent) {
+      var urlEl = document.getElementById(`input-sheets-url`);
+      var schEl = document.getElementById(`input-school-name`);
+      var autoEl = document.getElementById(`chk-auto-submit`);
+      var msgEl = document.getElementById(`teacher-settings-msg`);
+
+      var rawUrl = urlEl ? urlEl.value.trim() : ``;
+      var rawSchool = schEl ? schEl.value.trim() : ``;
+      var autoSub = autoEl ? !!autoEl.checked : true;
+
+      if (rawUrl && !isValidAppsScriptUrl(rawUrl)) {
+        if (msgEl) {
+          msgEl.className = `feedback-box is-wrong`;
+          msgEl.textContent = `URL tidak valid. Pastikan URL berawal https dan disalin utuh dari deployment Google Apps Script.`;
+          msgEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+
+      appState.teacherSettings.sheetsUrl = rawUrl;
+      appState.teacherSettings.schoolName = rawSchool;
+      appState.teacherSettings.autoSubmit = autoSub;
+      applyTeacherSettingsUI();
+      await persistState();
+
+      if (!silent && msgEl) {
+        msgEl.className = `feedback-box is-correct`;
+        msgEl.textContent = rawUrl
+          ? `Pengaturan Google Sheets tersimpan! Hasil kuis siswa akan dikirim ke URL tersebut.`
+          : `Pengaturan sekolah tersimpan. Belum ada URL Google Sheets yang dipasang.`;
+        msgEl.classList.remove(`hidden`);
+      }
+    }
+
+    async function testSheetsPost() {
+      await saveTeacherSettings(true);
+      var url = appState.teacherSettings.sheetsUrl;
+      var msgEl = document.getElementById(`teacher-settings-msg`);
+      if (!isValidAppsScriptUrl(url)) {
+        if (msgEl) {
+          msgEl.className = `feedback-box is-wrong`;
+          msgEl.textContent = `Masukkan URL Web App Google Apps Script terlebih dahulu sebelum menguji pengiriman.`;
+          msgEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+
+      if (msgEl) {
+        msgEl.className = `feedback-box is-info`;
+        msgEl.textContent = `Mengirim data uji coba (POST) ke Google Sheets...`;
+        msgEl.classList.remove(`hidden`);
+      }
+
+      var testPayload = {
+        timestamp: new Date().toLocaleString(`id-ID`),
+        namaSiswa: `Siswa Uji Coba`,
+        kelas: `4A`,
+        sekolah: appState.teacherSettings.schoolName || `SD Uji Coba`,
+        skor: 120,
+        benar: 12,
+        totalSoal: 12,
+        akurasi: 100,
+        predikat: `Uji Koneksi Berhasil`,
+        durasiDetik: 45,
+        detailJawaban: `Tes koneksi dari IPAS Kelas 4`
+      };
+
+      var ok = await postRecordToGoogleSheets(url, testPayload);
+      if (msgEl) {
+        msgEl.className = `feedback-box ` + (ok ? `is-correct` : `is-wrong`);
+        msgEl.textContent = ok
+          ? `Permintaan POST uji coba berhasil dikirim! Silakan periksa spreadsheet Google Sheets Anda untuk melihat baris baru.`
+          : `Gagal mengirim permintaan POST. Pastikan koneksi internet aktif dan URL Web App berakhiran /exec.`;
+      }
+    }
+
+    async function clearSheetsUrl() {
+      appState.teacherSettings.sheetsUrl = ``;
+      var urlEl = document.getElementById(`input-sheets-url`);
+      if (urlEl) urlEl.value = ``;
+      applyTeacherSettingsUI();
+      await persistState();
+      var msgEl = document.getElementById(`teacher-settings-msg`);
+      if (msgEl) {
+        msgEl.className = `feedback-box is-info`;
+        msgEl.textContent = `URL Google Sheets telah dihapus. Nilai tetap tersimpan di papan peringkat lokal.`;
+        msgEl.classList.remove(`hidden`);
+      }
+    }
+
+    function renderLeaderboard() {
+      var tbody = document.getElementById(`leaderboard-tbody`);
+      if (!tbody) return;
+      var filterSel = document.getElementById(`filter-class`);
+      var sortSel = document.getElementById(`sort-leaderboard`);
+      var filterVal = filterSel ? filterSel.value : `ALL`;
+      var sortVal = sortSel ? sortSel.value : `score`;
+
+      var rows = appState.leaderboard.filter(function (r) {
+        return filterVal === `ALL` || r.kelas === filterVal;
+      });
+
+      rows.sort(function (a, b) {
+        if (sortVal === `newest`) return (b.isoTime || 0) - (a.isoTime || 0);
+        if (b.skor !== a.skor) return b.skor - a.skor;
+        return (a.durasiDetik || 999) - (b.durasiDetik || 999);
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: var(--space-lg); color: var(--on-surface-variant);">Belum ada data nilai kuis. Ajak siswa memainkan <strong>Kuis Petualangan Iklim</strong> di Modul 7 untuk mengisi papan peringkat ini.</td></tr>`;
+        return;
+      }
+
+      var html = ``;
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var stBadge = r.sheetsStatus === `Terkirim`
+          ? `<span class="badge badge-leaf">Terkirim</span>`
+          : r.sheetsStatus === `Gagal Kirim`
+          ? `<span class="badge badge-error">Gagal</span>`
+          : `<span class="badge badge-neutral">Lokal Saja</span>`;
+
+        var retryBtn = r.sheetsStatus !== `Terkirim`
+          ? ` <button type="button" class="btn btn-secondary btn-sm" onclick="retrySingleRow('` + r.id + `')">Kirim</button>`
+          : ``;
+
+        html += `<tr>`;
+        html += `<td><strong>` + (i + 1) + `</strong></td>`;
+        html += `<td><strong>` + escapeHtml(r.namaSiswa) + `</strong><div class="caption">` + escapeHtml(r.predikat) + `</div></td>`;
+        html += `<td>` + escapeHtml(r.kelas) + `</td>`;
+        html += `<td><strong>` + r.skor + `</strong></td>`;
+        html += `<td>` + r.benar + `/` + r.totalSoal + ` (` + r.akurasi + `%)</td>`;
+        html += `<td class="caption">` + escapeHtml(r.timestamp) + `</td>`;
+        html += `<td>` + stBadge + retryBtn + `</td>`;
+        html += `</tr>`;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    async function retrySingleRow(recId) {
+      var url = (appState.teacherSettings.sheetsUrl || ``).trim();
+      var statusEl = document.getElementById(`leaderboard-status-msg`);
+      if (!isValidAppsScriptUrl(url)) {
+        if (statusEl) {
+          statusEl.className = `feedback-box is-wrong`;
+          statusEl.textContent = `Atur URL Google Apps Script di bawah terlebih dahulu sebelum mengirim nilai.`;
+          statusEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+      var target = null;
+      for (var i = 0; i < appState.leaderboard.length; i++) {
+        if (appState.leaderboard[i].id === recId) { target = appState.leaderboard[i]; break; }
+      }
+      if (!target) return;
+      var ok = await postRecordToGoogleSheets(url, target);
+      target.sheetsStatus = ok ? `Terkirim` : `Gagal Kirim`;
+      renderLeaderboard();
+      await persistState();
+    }
+
+    async function syncPendingRows() {
+      var url = (appState.teacherSettings.sheetsUrl || ``).trim();
+      var statusEl = document.getElementById(`leaderboard-status-msg`);
+      if (!isValidAppsScriptUrl(url)) {
+        if (statusEl) {
+          statusEl.className = `feedback-box is-wrong`;
+          statusEl.textContent = `Belum ada URL Google Sheets yang disimpan. Silakan isi URL di Panel Pengaturan Guru.`;
+          statusEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+      var pending = appState.leaderboard.filter(function (r) { return r.sheetsStatus !== `Terkirim`; });
+      if (pending.length === 0) {
+        if (statusEl) {
+          statusEl.className = `feedback-box is-correct`;
+          statusEl.textContent = `Semua data nilai di papan peringkat sudah terkirim ke Google Sheets.`;
+          statusEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+      var sent = 0;
+      for (var i = 0; i < pending.length; i++) {
+        var ok = await postRecordToGoogleSheets(url, pending[i]);
+        if (ok) {
+          pending[i].sheetsStatus = `Terkirim`;
+          sent++;
+        } else {
+          pending[i].sheetsStatus = `Gagal Kirim`;
+        }
+      }
+      renderLeaderboard();
+      await persistState();
+      if (statusEl) {
+        statusEl.className = `feedback-box ` + (sent === pending.length ? `is-correct` : `is-info`);
+        statusEl.textContent = `Berhasil mengirim ` + sent + ` dari ` + pending.length + ` data nilai tertunda ke Google Sheets.`;
+        statusEl.classList.remove(`hidden`);
+      }
+    }
+
+    function exportLeaderboardCsv() {
+      var statusEl = document.getElementById(`leaderboard-status-msg`);
+      if (appState.leaderboard.length === 0) {
+        if (statusEl) {
+          statusEl.className = `feedback-box is-info`;
+          statusEl.textContent = `Belum ada data nilai untuk diekspor ke CSV.`;
+          statusEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+      var headers = [`Peringkat`, `Waktu`, `Nama Siswa`, `Kelas`, `Sekolah`, `Skor`, `Benar`, `Total Soal`, `Akurasi (%)`, `Predikat`, `Durasi (dtk)`, `Detail Jawaban`, `Status Google Sheets`];
+      var lines = [headers.join(`,`)];
+      for (var i = 0; i < appState.leaderboard.length; i++) {
+        var r = appState.leaderboard[i];
+        var cols = [
+          i + 1,
+          csvCell(r.timestamp),
+          csvCell(r.namaSiswa),
+          csvCell(r.kelas),
+          csvCell(r.sekolah),
+          r.skor,
+          r.benar,
+          r.totalSoal,
+          r.akurasi,
+          csvCell(r.predikat),
+          r.durasiDetik,
+          csvCell(r.detailJawaban),
+          csvCell(r.sheetsStatus)
+        ];
+        lines.push(cols.join(`,`));
+      }
+      var csvContent = `\uFEFF` + lines.join(`\n`);
+      var filename = `nilai-ipas-kelas4-iklim.csv`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        var blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+        var link = document.createElement(`a`);
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+      }
+
+      if (statusEl) {
+        statusEl.className = `feedback-box is-correct`;
+        statusEl.textContent = `File ` + filename + ` berhasil diekspor!`;
+        statusEl.classList.remove(`hidden`);
+      }
+    }
+
+    function csvCell(val) {
+      var s = String(val || ``).replace(/"/g, `""`);
+      return `"` + s + `"`;
+    }
+
+    async function resetLeaderboard(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Klik Sekali Lagi untuk Hapus`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset Nilai`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Nilai`;
+      appState.leaderboard = [];
+      renderLeaderboard();
+      await persistState();
+      var statusEl = document.getElementById(`leaderboard-status-msg`);
+      if (statusEl) {
+        statusEl.className = `feedback-box is-info`;
+        statusEl.textContent = `Papan peringkat lokal telah dikosongkan.`;
+        statusEl.classList.remove(`hidden`);
+      }
+    }
+
+    function copyAppsScriptCode() {
+      var codeEl = document.getElementById(`apps-script-code`);
+      var msgEl = document.getElementById(`copy-code-msg`);
+      if (!codeEl) return;
+      var text = codeEl.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (msgEl) msgEl.textContent = `Kode berhasil disalin!`;
+        }).catch(function () {
+          if (msgEl) msgEl.textContent = `Pilih teks kode di atas lalu tekan Ctrl+C.`;
+        });
+      } else {
+        if (msgEl) msgEl.textContent = `Pilih teks kode di atas lalu tekan Ctrl+C.`;
+      }
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      await loadSavedState();
+
+      applyBoardZoom();
+      applySoundToggle();
+      renderDetectiveGame();
+      renderSeasonStrip();
+      updateGreenhouseSim(1);
+      initCarbonChart();
+      updateCarbonCalculator();
+      initIceChart();
+      updateIceVisuals();
+      renderSortGame();
+      renderChecklist();
+      applyTeacherSettingsUI();
+      renderLeaderboard();
+
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
